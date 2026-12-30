@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { CheckCircle, Circle, Dumbbell, Eye, Flame, ListOrdered, Map as MapIcon, ScanSearch, Menu, Terminal, Timer, X } from 'lucide-react';
+import { CheckCircle, Circle, Compass, RotateCcw, Dumbbell, Eye, Flame, ListOrdered, Map as MapIcon, ScanSearch, Menu, Terminal, Timer, X } from 'lucide-react';
 import { courses, names } from '../data/courses';
 import { day, level, streakNow, useProgress } from '../utils/progress';
 
@@ -22,6 +22,7 @@ export const Layout = ({ here, children }: { here: string; children: ReactNode }
       </div>
       <nav className="space-y-1">
         <Link to="/map" here={here}><MapIcon size={16} />How it all connects</Link>
+        <Link to="/where" here={here}><Compass size={16} />Where am I?</Link>
         <Link to="/pseudo" here={here}><ListOrdered size={16} />Pseudocode</Link>
         <Link to="/gym" here={here}><Dumbbell size={16} />Interview gym{due > 0 && <span className="ml-auto rounded bg-orange-600 px-2 text-xs">{due} today</span>}</Link>
         <Link to="/spot" here={here}><Eye size={16} />Spot the pattern</Link>
@@ -30,7 +31,7 @@ export const Layout = ({ here, children }: { here: string; children: ReactNode }
         {courses.map(c => { const n = c.lessons.filter(l => p.done.includes(l)).length;
           return <details key={c.id} open={c.lessons.some(l => here === '/learn/' + l) || undefined} className="pt-2">
             <summary className="cursor-pointer px-3 py-1 text-sm font-bold text-zinc-300">{c.name} <span className="font-normal text-zinc-400">{n}/{c.lessons.length}</span></summary>
-            {c.lessons.map(l => <Link key={l} to={'/learn/' + l} here={here}>{p.done.includes(l) ? <CheckCircle size={15} className="shrink-0 text-green-400" aria-label="done" /> : <Circle size={15} className="shrink-0 text-zinc-500" />}{names[l]}</Link>)}
+            {c.lessons.map(l => <Link key={l} to={'/learn/' + l} here={here}>{p.revisit.includes(l) ? <RotateCcw size={15} className="shrink-0 text-orange-400" aria-label="look at it again" /> : p.done.includes(l) ? <CheckCircle size={15} className="shrink-0 text-green-400" aria-label="done" /> : <Circle size={15} className="shrink-0 text-zinc-500" />}{names[l]}</Link>)}
           </details>; })}
       </nav>
       <p className="mt-6 border-t border-zinc-600 pt-4 text-xs text-zinc-400">Follows the order of the programming classes in Full Sail University's Computer Science associate degree. Not made by or connected to Full Sail.</p>

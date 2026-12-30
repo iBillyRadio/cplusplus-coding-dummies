@@ -12,6 +12,7 @@ const { kid } = await load<typeof import('../src/data/kid')>('/src/data/kid.ts')
 const { problems, patterns, spots } = await load<typeof import('../src/data/practice')>('/src/data/practice.ts');
 const { pseudo } = await load<typeof import('../src/data/pseudo')>('/src/data/pseudo.ts');
 const { limits } = await load<typeof import('../src/data/testpage')>('/src/data/testpage.ts');
+const { areas } = await load<typeof import('../src/data/gauge')>('/src/data/gauge.ts');
 const { accepts } = await load<typeof import('../src/utils/validation')>('/src/utils/validation.ts');
 const { program, readTests, sameText, sameSaid } = await load<typeof import('../src/utils/harness')>('/src/utils/harness.ts');
 
@@ -53,6 +54,15 @@ if (only !== 'lessons') for (const p of problems) {
     must(r.ok && t.every(x => x.state === 'good'), `${p.id}: ${r.error} ${JSON.stringify(t.filter(x => x.state !== 'good'))}`);
   });
 }
+const asked = areas.flatMap(a => a.lessons);
+ids.filter(i => i !== 'lesson-life').forEach(i => must(asked.filter(x => x === i).length === 1, `${i}: not in exactly one topic of the test`));
+if (only !== 'lessons') areas.forEach(a => a.qs.forEach((q, i) => {
+  must((!q.lesson || a.lessons.includes(q.lesson)) && new Set(q.a).size === 3, `test ${a.id} ${i}: lesson or answers`);
+  if (q.code && !q.noRun) jobs.push(async () => {
+    const r = await runCpp(`${['iostream', 'vector', 'string', 'map', 'set', 'stack', 'queue', 'stdexcept', 'memory'].map(h => `#include <${h}>`).join('\n')}\nusing namespace std;\n${q.pre ?? ''}\nint main() {\n${q.code}\n}\n`);
+    must(q.fails ? r.stage === 'compile' : r.ok && r.out.trim() === q.a[0], `test ${a.id} ${i}: wanted "${q.a[0]}", got "${r.out}" ${r.error}`);
+  });
+}));
 const tool = await getTool();
 console.log(tool ? `${jobs.length} programs with ${tool.name}` : 'NO C++ COMPILER: only the texts were checked');
 if (tool) { const next = jobs.values(); await Promise.all([1, 2, 3, 4].map(async () => { for (const j of next) await j(); })); }

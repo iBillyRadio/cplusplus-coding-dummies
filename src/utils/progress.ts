@@ -1,15 +1,17 @@
 import { useSyncExternalStore } from 'react';
 import { lessons, oldOrder } from '../data/lessons';
+import { levelNow, wholeList, type Got } from '../data/gauge';
 
 interface Again { box: number; due: string }   // the more often you solve it, the later it comes back
-export interface Progress { done: string[]; stage: Record<string, number>; quiz: string[]; xp: number; streak: number; last: string; gym: Record<string, Again> }
+export interface GaugeResult { date: string; got: Got; py: boolean; before?: number }
+export interface Progress { revisit: string[]; gauge?: GaugeResult; done: string[]; stage: Record<string, number>; quiz: string[]; xp: number; streak: number; last: string; gym: Record<string, Again> }
 
 const KEY = 'cpp-dummies';
 export const day = (plus = 0) => { const d = new Date(); d.setDate(d.getDate() + plus); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const WAIT = [1, 3, 7, 14, 30];
 
 const load = (): Progress => {
-  const fresh: Progress = { done: [], stage: {}, quiz: [], xp: 0, streak: 0, last: '', gym: {} };
+  const fresh: Progress = { revisit: [], done: [], stage: {}, quiz: [], xp: 0, streak: 0, last: '', gym: {} };
   try {
     const saved = localStorage.getItem(KEY);
     if (saved) return { ...fresh, ...JSON.parse(saved) };
@@ -34,7 +36,11 @@ export const useProgress = () => useSyncExternalStore(f => { ears.add(f); return
 const earn = (xp: number): Partial<Progress> => ({ xp: now.xp + xp, last: day(), streak: now.last === day() ? now.streak : now.last === day(-1) ? now.streak + 1 : 1 });
 export const progress = {
   stage: (id: string, n: number) => change({ stage: { ...now.stage, [id]: n } }),
-  finish: (id: string) => { const { [id]: _, ...stage } = now.stage; void _; change({ ...(now.done.includes(id) ? earn(5) : { ...earn(50), done: [...now.done, id] }), stage }); },
+  gauge: (got: Got, py: boolean) => change({ ...earn(now.gauge ? 10 : 30), revisit: wholeList(got),
+    gauge: { date: day(), got, py, before: now.gauge && levelNow(now.gauge.got) } }),
+  python: () => { if (now.gauge) change({ gauge: { ...now.gauge, py: true } }); },
+  know: (ids: string[]) => change({ done: [...new Set([...now.done, ...ids])] }),
+  finish: (id: string) => { const { [id]: _, ...stage } = now.stage; void _; change({ ...(now.done.includes(id) ? earn(5) : { ...earn(50), done: [...now.done, id] }), stage, revisit: now.revisit.filter(x => x !== id) }); },
   quiz: (id: string) => { if (!now.quiz.includes(id)) change({ ...earn(10), quiz: [...now.quiz, id] }); },
   spot: () => change(earn(5)),
   /** alone = solved from the empty page */

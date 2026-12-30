@@ -10,6 +10,7 @@ Many people give up at data structures and algorithms. Many more finish a degree
 - **Moving pictures** for the hard ideas: sorting, recursion, pointers, linked lists, hash tables, trees, heaps, graphs and more. Go step by step, forward and back.
 - **"You already know half of this"**: every lesson says what it is built from, and **How it all connects** shows the whole map.
 - **Interview gym**: 30 problems in 14 patterns. Each one goes *spot the pattern → plan → pseudocode → fill the gaps → alone*. Solved problems come back after 1, 3, 7, 14 and 30 days.
+- **Where am I?**: an optional test for people who took a break or come from Python. It climbs from beginner to expert, sorts every topic into solid, rusty or new, tells you your level, and makes a list of what to look at again.
 - **Pseudocode**: how to get from an example to a plan in normal words, and from the plan to C++, line by line.
 - **Spot the pattern**: read a question, say which tool fits. No code. This is the part school does not train.
 - **How to read the test page**: every part of a LeetCode or HackerRank kind of page explained, what the constraints give away, and what to do when it says Time Limit Exceeded.

@@ -30,6 +30,7 @@ export const MapView = () => {
   return <div className="mx-auto max-w-6xl">
     <h1 className="text-3xl font-extrabold sm:text-4xl">How it all connects</h1>
     <p className="my-3 text-lg text-zinc-200">Nothing here is alone. Touch a box: <span className="text-green-300">green lines</span> come from what you need first, <span className="text-orange-300">orange lines</span> go to what it opens.</p>
+    {!p.gauge && <p className="mb-3 text-lg text-zinc-200">Learned some C++ before, or took a break? <a className="text-orange-300 underline" href="#/where">Find out where you are</a>, then you do not have to start at zero.</p>}
     <Card className="sticky top-0 z-10 mb-4 p-4!">
       <div className="flex flex-wrap items-center gap-3"><b className="text-xl">{s.name}</b><Btn onClick={() => { location.hash = s.href; }}>{pick === next?.id && p.done.length === 0 ? 'Start here' : pick === next?.id ? 'Go on here' : 'Open'}<ArrowRight size={18} /></Btn></div>
       <p className="mt-2 text-sm text-zinc-300">{s.needs.length ? s.needs.map(([n, why]) => `${names[n]}${why ? ': ' + why : ''}`).join(' · ') : 'You need nothing for this one. Just start.'}</p>

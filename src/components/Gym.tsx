@@ -127,8 +127,8 @@ const Ask = ({ p, hide }: { p: Problem; hide?: boolean }) => <Card>
 </Card>;
 
 const STEPS = ['Spot', 'Plan', 'Pseudocode', 'Fill the gaps', 'Alone'];
-export const ProblemView = ({ p }: { p: Problem }) => {
-  const [step, setStep] = useState(0);
+export const ProblemView = ({ p, alone }: { p: Problem; alone?: boolean }) => {
+  const [step, setStep] = useState(alone ? 4 : 0);
   const [spotted, setSpotted] = useState(false);
   const [plan, setPlan] = useState(1);
   const [ordered, setOrdered] = useState(false);
