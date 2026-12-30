@@ -35,7 +35,11 @@ export default function Editor({ code, line, onChange, onRun }: EditorProps) {
     const v = view.current;
     if (v && v.state.doc.toString() !== code) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: code } });
   }, [code]);
-  useEffect(() => { const v = view.current; if (v) v.dispatch({ effects: line && line <= v.state.doc.lines ? [look.of(line), EditorView.scrollIntoView(v.state.doc.line(line).from, { y: 'center' })] : look.of(0) }); }, [line]);
+  useEffect(() => { const v = view.current; if (v) {
+      v.dispatch({ effects: look.of(line ?? 0) });
+      // move only the editor, never the page: the reader may be further down in the steps
+      if (line && line <= v.state.doc.lines) v.scrollDOM.scrollTop = v.lineBlockAt(v.state.doc.line(line).from).top - v.scrollDOM.clientHeight / 2;
+    } }, [line]);
   return <div className="flex h-full min-h-72 flex-col overflow-hidden rounded-xl border border-zinc-700 bg-black shadow-2xl">
     <div className="flex items-center gap-2 border-b border-zinc-800 px-4 py-2">
       {['#cf6679', '#ffcc00', '#33cc33'].map(c => <span key={c} className="size-3 rounded-full" style={{ background: c }} />)}

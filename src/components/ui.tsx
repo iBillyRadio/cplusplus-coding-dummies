@@ -26,7 +26,7 @@ export const Code = ({ children }: { children: string }) =>
   <pre className="overflow-x-auto rounded-xl border border-zinc-700 bg-zinc-950 p-4 font-mono text-sm leading-relaxed text-zinc-100">{children}</pre>;
 
 /** text with `code` in it */
-export const Tick = ({ children }: { children: string }) => <>{children.split('`').map((s, i) => (i % 2 ? <code key={i} className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[.92em] text-orange-200">{s}</code> : s))}</>;
+export const Tick = ({ children }: { children: string }) => <>{children.split('`').map((s, i) => (i % 2 ? <code key={i} className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono break-words [overflow-wrap:anywhere] text-[.92em] text-orange-200">{s}</code> : s))}</>;
 
 export const Speak = ({ text }: { text: string }) => {
   const [on, setOn] = useState(false);

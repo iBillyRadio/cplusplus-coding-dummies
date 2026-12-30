@@ -180,3 +180,10 @@ export const readTrace = (out: string): Trace => {
   }
   return { steps, endless, total: total || steps.length };
 };
+
+/** does a ; stand right after the ( ) of this if, for or while? (not: if (a) f(b);) */
+export const cutOff = (line: string, words = 'if|for|while') => {
+  const m = new RegExp(`\\b(?:${words})\\s*\\(`).exec(line); if (!m) return false;
+  let deep = 1, i = m.index + m[0].length; for (; i < line.length && deep; i++) deep += line[i] === '(' ? 1 : line[i] === ')' ? -1 : 0;
+  return !deep && /^\s*;/.test(line.slice(i));
+};

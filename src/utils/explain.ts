@@ -1,5 +1,5 @@
 // Turns what a C++ compiler says (Visual Studio, clang, g++) into small words, with the line where the mistake really is.
-import { mask } from './trace';
+import { cutOff, mask } from './trace';
 
 export interface Explained { line: number; what: string; todo: string; lesson?: string; raw: string }
 
@@ -72,7 +72,7 @@ export const explain = (error: string, code: string): Explained | null => {
   if (/C2228|member reference type '.*\*' is a pointer|did you mean to use '->'|C2039.*\*/.test(all) && /\.\w+/.test(here)) return say('This is a pointer (a note with an address), not the thing itself.', 'With a pointer you write -> and not a dot, like node->next', 'lesson-pointers');
   if (/C2819|C2232|is not a pointer; did you mean to use '\.'|base operand of '->'/.test(all)) return say('This is the thing itself, not a pointer.', 'Here you write a dot and not ->', 'lesson-pointers');
   if ((/expected expression/.test(first) && /\belse\b/.test(here) || /C2181|'else' without a previous 'if'|C2059: syntax error: 'else'/.test(all)) && tidy.some(l => /\belse\b/.test(l))) {
-    const e = tidy.findIndex((l, i) => i >= L - 3 && /\belse\b/.test(l)), semi = lastWith(tidy.slice(0, e + 1), /\bif\s*\(.*\)\s*;/);
+    const e = tidy.findIndex((l, i) => i >= L - 3 && /\belse\b/.test(l)), semi = tidy.slice(0, e + 1).map(l => cutOff(l, 'if')).lastIndexOf(true);
     return semi >= 0 ? say('There is a ; right after the if ( ). So the if is already over.', 'Take that ; away.', 'lesson-3', semi + 1) : say('This else has no if that it belongs to.', 'Right before else must be the } of an if. If more than one line belongs to the if, put { } around them.', 'lesson-3', e + 1);
   }
   if (/C2628|C2236|expected ';' after (struct|class)|C3874.*should be 'int' instead/.test(all)) { const s = lastWith(tidy.slice(0, L), /^\s*\}\s*$/); return say('A struct or class ends with }; and the ; is missing.', 'Write }; at the end of it.', 'lesson-structs', s >= 0 ? s + 1 : L); }

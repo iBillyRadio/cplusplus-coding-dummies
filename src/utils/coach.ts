@@ -5,7 +5,7 @@ import type { Mistake } from '../data/mistakes/types';
 import { explain } from './explain';
 import { program, sameSaid } from './harness';
 import { run, type RunResult, type Verdict } from './run';
-import { instrument, mask, readTrace, REPORTER, type Step } from './trace';
+import { instrument, mask, readTrace, REPORTER, type Step, cutOff } from './trace';
 
 export interface Advice {
   sure: boolean;            // true: we know it. false: a good guess
@@ -55,11 +55,15 @@ const endless = (steps: Step[], code: string): Advice => {
 };
 
 /** things many people do, that a compiler allows */
-const smells = (code: string): Advice | null => {
-  const src = mask(code).split('\n');
+export const smells = (code: string): Advice | null => {
+  const src = mask(code).split('\n'), whole = src.join('\n');
+  for (const m of whole.matchAll(/\bwhile\s*\(\s*(?:true|1)\s*\)\s*\{|\bfor\s*\(\s*;\s*;\s*\)\s*\{/g)) {
+    let deep = 1, e = m.index + m[0].length; for (; e < whole.length && deep; e++) deep += whole[e] === '{' ? 1 : whole[e] === '}' ? -1 : 0;
+    if (!/\b(break|return|throw|goto|exit)\b/.test(whole.slice(m.index, e))) return { sure: true, line: whole.slice(0, m.index).split('\n').length, word: 'tle', title: 'This loop never stops', text: 'true is always true. So this loop goes on for ever, and nothing inside it says stop.', todo: 'When should it be over? Write that question into the ( ), or leave the loop with break or return.', lesson: 'lesson-4' };
+  }
   for (const [i, l] of src.entries()) { const at = { sure: true, line: i + 1 };
     if (/\b(if|while)\s*\(\s*!?\w+(\[\w+\]|(->|\.)\w+)?\s*=\s*[^=]/.test(l) && !/\b(auto|int|\w+\s*\*)\s*\w+\s*=/.test(l)) return { ...at, title: 'One = puts something in', text: 'With one = you do not ask, you change the box. And then the answer is nearly always yes.', todo: 'To ask if two things are the same, write == with two of them.', lesson: 'lesson-3' };
-    if (/\b(if|for)\s*\(.*\)\s*;\s*$/.test(l) || (/\bwhile\s*\(.*\)\s*;\s*$/.test(l) && !/\}\s*while/.test(l) && !src.slice(0, i).some(x => /\bdo\b/.test(x)))) return { ...at, title: 'A ; that cuts it off', text: 'Right after the ) stands a ; and that means: finished. What comes below does not belong to it any more.', todo: 'Take that ; away.', lesson: 'lesson-3' };
+    if (cutOff(l, 'if|for') || (cutOff(l, 'while') && !/\}\s*while/.test(l) && !src.slice(0, i).some(x => /\bdo\b/.test(x)))) return { ...at, title: 'A ; that cuts it off', text: 'Right after the ) stands a ; and that means: finished. What comes below does not belong to it any more.', todo: 'Take that ; away.', lesson: 'lesson-3' };
     if (/^\s*[\w.[\]>-]+\s*==\s*[^;]+;\s*$/.test(l)) return { ...at, title: 'Two == only ask', text: 'This line asks if both are the same, and then throws the answer away. Nothing changes.', todo: 'To put something in, write one =', lesson: 'lesson-3' };
     if (/\bfor\s*\(.*\)|\bwhile\s*\(/.test(l) && !/\{/.test(l) && /^\s*for|^\s*while/.test(l) && !/;\s*\S+.*;\s*$/.test(l.replace(/\(.*\)/, '')) && /^\s+\S/.test(src[i + 1] ?? '') && !/^\s*\{/.test(src[i + 1] ?? '')) { const w = (s: string) => /^\s*/.exec(s)![0].length, a = w(src[i + 1]); if (src[i + 2]?.trim() && w(src[i + 2]) === a && a > w(l) && !/^\s*(else|\})/.test(src[i + 2]) && !/\b(if|for|while)\b/.test(src[i + 1])) return { ...at, title: 'Only one line belongs to this loop', text: 'Without { } only the very next line is repeated. The other one runs one time, after the loop.', todo: 'Put { and } around everything that should be repeated.', lesson: 'lesson-4' }; } }
   return null;
@@ -98,12 +102,12 @@ export const coachProblem = async (p: Problem, code: string, v: Verdict): Promis
   if (t.state === 'slow' || (t.state === 'crash' && /^Time is up/.test(v.error) && p.tests[i][1].length > 0 && !(await quickLoop(p, code, i)))) return known ? { ...byMistake(known, null), test } : { sure: false, word: 'tle', title: 'Right, but too slow', text: 'With a small row nobody notices. With a big one your code does the same work again and again.', todo: 'Look for a loop inside a loop. What do you look up every time, that you could write down once?', lesson: 'lesson-big-o', test };
   const one = { ...p, tests: [p.tests[i]] }, w = await watch((c, x) => program(one, c, x), code, p.pattern !== 'stdin', p.pattern === 'stdin' ? p.tests[i][1] : undefined);
   if (known) return { ...byMistake(known, w, w ? (t.state === 'crash' ? w.steps.length - 1 : 0) : undefined), line: w && t.state === 'crash' ? w.steps.at(-1)?.line : undefined, word: t.state === 'crash' && w ? (w.endless ? 'tle' : crashed(w.steps, code, w.r.error).word) : 'wrong', test };
-  if (w?.endless) return { ...endless(w.steps, code), test };
+  if (w && (w.endless || /^Time is up/.test(w.r.error))) return { ...endless(w.steps, code), test };
   if (w?.r.error) return { ...crashed(w.steps, code, w.r.error), test };
   const e = w && early(w.steps, code); if (e) return { ...e, test };
   return { sure: false, word: 'wrong', title: 'It runs, but the answer is not right yet', text: `For ${t.name} the right answer is ${test.want}, and yours is ${t.got || 'nothing'}.`, todo: 'Go through your steps below. Say before every step what SHOULD happen. The first time it does something else, you found it.', steps: w?.steps, focus: 0, test };
 };
-const quickLoop = async (p: Problem, code: string, i: number) => !!(await watch((c, x) => program({ ...p, tests: [p.tests[i]] }, c, x), code, p.pattern !== 'stdin', p.pattern === 'stdin' ? p.tests[i][1] : undefined))?.endless;
+const quickLoop = async (p: Problem, code: string, i: number) => { const w = await watch((c, x) => program({ ...p, tests: [p.tests[i]] }, c, x), code, p.pattern !== 'stdin', p.pattern === 'stdin' ? p.tests[i][1] : undefined); return !!w && (w.endless || (/^Time is up/.test(w.r.error) && !/\d{4}/.test(p.tests[i][1]))); };
 
 export const coachLesson = async (id: string, n: number, s: Stage, code: string, r: RunResult): Promise<Advice | null> => {
   if (r.stage === 'none') return null;
@@ -115,7 +119,7 @@ export const coachLesson = async (id: string, n: number, s: Stage, code: string,
   const known = await pick(load, key, r.error ? 'crash' : r.out.replace(/\s/g, ''), code);
   const w = /\b(thread|async)\b/.test(code) ? null : await watch((c, x) => x + '#line 1 "main.cpp"\n' + c, code, false, s.stdin);
   if (known) return { ...byMistake(known, w, r.error && w ? w.steps.length - 1 : 0), word: r.error && w ? (w.endless ? 'tle' : crashed(w.steps, code, w.r.error).word) : 'wrong', test };
-  if (w?.endless) return { ...endless(w.steps, code), test };
+  if (w && (w.endless || /^Time is up/.test(w.r.error))) return { ...endless(w.steps, code), test };
   if (w?.r.error) return { ...crashed(w.steps, code, w.r.error), test };
   if (!s.prints || sameSaid(clean(r.out), s.prints)) return null;
   return { sure: false, word: 'wrong', title: 'It runs, but it does not say the right thing yet', text: '', todo: 'Go through your steps below and look at the boxes. Where does something happen that you did not expect?', steps: w?.steps, focus: 0, test };

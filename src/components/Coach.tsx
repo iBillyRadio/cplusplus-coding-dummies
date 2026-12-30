@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, SkipForward } from 'lucide-react';
 import { names } from '../data/courses';
 import { errorWords, KINDS, wordFor, type ErrorWord } from '../data/errors';
@@ -9,7 +9,7 @@ import { Btn, Card, Code, Head, Quiz } from './ui';
 /** the real words stay, and here is what they mean */
 export const Meaning = ({ e, open }: { e: ErrorWord; open?: boolean }) => <details open={open} className="rounded-xl border border-zinc-600 bg-zinc-900 p-3">
   <summary className="cursor-pointer font-bold">What does "{e.name}" mean?</summary>
-  <div className="mt-3 space-y-3"><p className="text-sm text-zinc-400">{KINDS[e.kind][0]}: {KINDS[e.kind][1]}</p><p className="text-lg">{e.means}</p><p><b className="text-orange-300">Why does the computer mind? </b>{e.why}</p>
+  <div className="mt-3 space-y-3"><p className="text-sm text-zinc-400">{KINDS[e.kind][0]}: {KINDS[e.kind][1]}</p><p className="text-lg">{e.means}</p><p><b className="text-orange-300">Why does the computer mind? </b>{e.why}</p><div><p className="mb-1 text-sm text-zinc-400">On real computers it looks like this:</p>{e.real.slice(0, 2).map(r => <pre key={r} className="mb-1 overflow-x-auto whitespace-pre-wrap rounded bg-zinc-950 px-3 py-1.5 font-mono text-xs">{r}</pre>)}</div>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><div className="min-w-0"><p className="mb-1 text-sm text-red-300">Gives this error</p><Code>{e.bad}</Code></div><div className="min-w-0"><p className="mb-1 text-sm text-green-300">Works</p><Code>{e.good}</Code></div></div>
     {e.python && <p className="text-sm text-zinc-300">In Python: <span className="font-mono">{e.python}</span></p>}<a className="inline-block text-orange-300 underline" href={'#/errors/' + e.id}>All error words</a></div></details>;
 
@@ -43,7 +43,9 @@ export const Watch = ({ code, steps, focus, onLine }: { code: string; steps: Ste
 /** what went wrong, why, a question that leads to the repair. Never the finished code. */
 export const CoachCard = ({ a, code, word, onLine }: { a: Advice; code: string; word?: string; onLine?: (line: number) => void }) => {
   const [hint, setHint] = useState(false), real = a.raw ?? '', e = real ? wordFor(real) : errorWords.find(x => x.id === a.word) ?? wordFor(word ?? ''), line = a.line ? code.split('\n')[a.line - 1] : undefined;
-  return <Card className="border-orange-500!"><div role="status"><p className="mb-1 flex items-center gap-2 text-sm text-orange-300"><Lightbulb size={16} />{a.sure ? 'This is what happened' : 'Let us find it together'}</p>
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => { const b = top.current?.getBoundingClientRect(); if (b && (b.top > innerHeight - 160 || b.top < 0)) top.current!.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, []);
+  return <Card className="border-orange-500!"><div ref={top} role="status" className="scroll-mt-6"><p className="mb-1 flex items-center gap-2 text-sm text-orange-300"><Lightbulb size={16} />{a.sure ? 'This is what happened' : 'Let us find it together'}</p>
     <h3 className="mb-2 text-xl font-bold">{a.title}</h3>{a.text && <p className="text-lg">{a.text}</p>}</div>
     {line !== undefined && <pre className="mt-3 overflow-x-auto rounded-lg border border-orange-700 bg-zinc-950 p-2 font-mono text-sm"><span className="mr-3 text-zinc-500">line {a.line}</span>{line.trim() || '(empty line)'}</pre>}
     {a.test && <pre className="mt-3 whitespace-pre-wrap rounded-lg bg-zinc-900 p-3 font-mono text-sm">{a.test.name}{'\n'}yours: {a.test.got || '(nothing)'}{'\n'}right: {a.test.want || '(nothing)'}</pre>}

@@ -82,7 +82,7 @@ const LessonPage = ({ e, c, l }: { e: ExamFacts; c: ExamContent; l: CertLesson }
     <Card><Head>The idea</Head><Paragraphs t={l.story} /><Speak text={l.story} /></Card>
     {l.needs.length > 0 && <Card><Head>You already know half of this</Head><div className="flex flex-wrap gap-2">{l.needs.map(n => <Need key={n} id={n} />)}</div></Card>}
     {l.parts.map(p => <Card key={p.h}><Head>{p.h}</Head>{p.t && <Paragraphs t={p.t} />}
-      {p.rows && <dl className="divide-y divide-zinc-800">{p.rows.map(([a, b]) => <div key={a} className="grid gap-1 py-2.5 sm:grid-cols-[11rem_1fr] sm:gap-4"><dt className="font-bold text-orange-200"><Tick>{a}</Tick></dt><dd className="text-lg leading-snug"><Tick>{b}</Tick></dd></div>)}</dl>}</Card>)}
+      {p.rows && <dl className="divide-y divide-zinc-800">{p.rows.map(([a, b]) => <div key={a} className="grid gap-1 py-2.5 sm:grid-cols-[11rem_1fr] sm:gap-4"><dt className="font-bold text-orange-200"><Tick>{a}</Tick></dt><dd className="min-w-0 text-lg leading-snug"><Tick>{b}</Tick></dd></div>)}</dl>}</Card>)}
     <Card className="border-orange-500!"><dl className="space-y-3 text-lg">{[['Remember it like this', l.trick], ['At work', l.job], ['Watch out in the exam', l.trap]].map(([a, b]) => <div key={a}><dt className="font-bold text-orange-400">{a}</dt><dd><Tick>{b}</Tick></dd></div>)}</dl></Card>
     <Card><Head>Try it: {l.qs.length} questions</Head>
       {at < 0 ? <Btn onClick={() => setAt(0)}>Start<ArrowRight size={18} /></Btn> : end ? <><p className="mb-3 text-xl font-bold">{right} of {l.qs.length} right the first time.</p><p className="mb-4 text-lg">{right >= l.qs.length - 1 ? 'That one sits!' : 'What you missed is on your list. Read the part above once more, then try again.'}</p>
