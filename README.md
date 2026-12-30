@@ -13,6 +13,11 @@ Many people give up at data structures and algorithms. Many more finish a degree
 - **The mistake coach**: when something goes wrong, the app says *what* happened, *why*, and in which line, shows your own code step by step with everything that is in the boxes, asks one question that leads to the repair, and links the lesson. It never writes the answer for you.
 - **What does this error mean?**: the real words of the compiler stay on the screen, with a plain explanation next to them, an example that breaks, one that works, and the name in Python (`ValueError`, `IndexError`, ...). Paste any error to look it up.
 - **Debugging gym**: small programs that are broken on purpose. Run it, read the real message, repair it.
+- **Your own way counts**: a solution that works is accepted, and then the way of the lesson is shown next to it.
+- **How fast is mine?** The gym runs your solved code with more and more things, counts the steps and names the Big O. If there is a quicker way, it asks the question that leads there.
+- **Make it faster**: 12 answers that are right but slow. Find what hurts, choose the tool, see the difference.
+- **The toolbox (STL)**: 25 library tools, when to take them, what they cost, and a training for reaching for the right one. The order is our advice; the "how often" numbers come from counting published solutions.
+- **What the big companies want**: from their own pages, in small words, with links.
 - **Pattern training**: a few minutes a day. Which pattern is it, this one or that one, and write the shape from memory. Missed ones come back sooner. The lessons have a *pattern corner* that says which interview questions you can solve now.
 - **IT certificates**: own lessons, hands-on labs and practice exams for CompTIA A+ (220-1201, 220-1202), Network+ (N10-009) and Security+ (SY0-801), built along CompTIA's public lists of topics, checked in December 2026.
 - **Runs C++ in the browser**: on the website, a real C++ compiler (Clang) works inside the page, threads and exceptions included. It is loaded once (44 MB), and your code never leaves your computer. `tools/webcpp` builds it, `CPP_WEB=1` tries it without the compiler of your computer.
@@ -47,6 +52,8 @@ Your code is compiled and run on your own computer, as a normal program with a t
 | `npm test` | compiles the answers of the 16 newest lessons and of every problem, runs them, and checks that an untouched lesson is not accepted |
 | `npm run test:coach` | really runs every typical mistake and checks that the coach recognizes it |
 | `npm run test:calm` | checks that the coach never blames right code |
+| `npm run test:ways` | other good ways count, wrong ones do not |
+| `npm run test:tools` | runs the toolbox, checks that slow answers are slow and that the step counter tells the truth |
 | `npm run test:bugs` | checks the debugging gym and the error words |
 | `npm run test:trace` | checks that watching the code run does not change its answer |
 | `npm run test:certs` | checks the exam lessons, questions and labs |
@@ -57,6 +64,7 @@ Your code is compiled and run on your own computer, as a normal program with a t
 - `src/data/kid.ts`: the stories · `src/data/firstSteps.ts`, `newLessons.ts`: the code steps
 - `src/data/visuals.ts`: the moving pictures · `src/data/practice.ts`: the interview gym
 - `src/data/mistakes/`: typical mistakes · `src/data/errors.ts`: error words · `src/data/bugs.ts`: the debugging gym · `src/data/patterns.ts`: pattern corners and pairs
+- `src/data/otherWays.ts`: other good ways for strict steps · `src/data/tools.ts`: the toolbox · `src/data/faster.ts`: slow answers · `src/data/speed.ts`, `src/utils/speed.ts`: the step counter · `src/data/companies.ts`: what companies say
 - `src/data/certs/`: the IT certificates
 - `tools/cppRunner.ts`: compiles and runs the code
 

@@ -13,6 +13,7 @@
     "test:trace": "tsx tools/checkTrace.ts 0 1",
     "test:bugs": "tsx tools/checkBugs.ts",
     "test:ways": "tsx tools/checkWays.ts",
+    "test:tools": "tsx tools/checkTools.ts",
     "test:calm": "tsx tools/checkCalm.ts",
     "test:coach": "tsx tools/checkCoach.ts"
   },

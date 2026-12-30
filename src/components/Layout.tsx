@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { CheckCircle, Circle, Compass, RotateCcw, Dumbbell, Eye, Flame, ListOrdered, Repeat, Award, Bug, CircleHelp, Map as MapIcon, ScanSearch, Menu, Terminal, Timer, X } from 'lucide-react';
+import { CheckCircle, Circle, Compass, RotateCcw, Dumbbell, Eye, Flame, ListOrdered, Repeat, Award, Bug, CircleHelp, Map as MapIcon, ScanSearch, Menu, Terminal, Timer, X, Building2, Gauge, Wrench } from 'lucide-react';
 import { courses, names } from '../data/courses';
 import { CertNav } from './certs/CertNav';
 import { NavLink as Link } from './ui';
@@ -27,6 +27,9 @@ export const Layout = ({ here, children }: { here: string; children: ReactNode }
         <Link to="/gym" here={here}><Dumbbell size={16} />Interview gym{due > 0 && <span className="ml-auto rounded bg-orange-600 px-2 text-xs">{due} today</span>}</Link>
         <Link to="/drill" here={here}><Repeat size={16} />Pattern training</Link>
         <Link to="/spot" here={here}><Eye size={16} />Spot the pattern</Link>
+        <Link to="/faster" here={here}><Gauge size={16} />Make it faster (Big O)</Link>
+        <Link to="/tools" here={here}><Wrench size={16} />The toolbox (STL)</Link>
+        <Link to="/companies" here={here}><Building2 size={16} />What the big companies want</Link>
         <Link to="/testpage" here={here}><ScanSearch size={16} />How to read the test page</Link>
         <Link to="/debug" here={here}><Bug size={16} />Debugging gym</Link>
         <Link to="/errors" here={here}><CircleHelp size={16} />What does this error mean?</Link>

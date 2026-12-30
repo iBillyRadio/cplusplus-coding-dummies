@@ -19,6 +19,11 @@ import { Btn, Card, Code, Head, Loading, Quiz, Speak, StepPlayer, Tick } from '.
 
 const Editor = lazy(() => import('./Editor'));
 
+const MORE: Record<string, [string, string, string]> = {
+  'lesson-big-o': ['Take answers that are right but slow, find what hurts, and make them quick. The computer counts the steps for you.', '/faster', 'Make it faster'],
+  'lesson-pick': ['C++ has finished tools for nearly everything. Train which one to reach for, and what it costs.', '/tools', 'The toolbox (STL)'],
+};
+
 export const LessonView = ({ lesson, next }: { lesson: Lesson; next?: string }) => {
   const p = useProgress();
   const [tab, setTab] = useState<'learn' | 'code'>('learn');
@@ -54,6 +59,7 @@ const Learn = ({ lesson, onCode }: { lesson: Lesson; onCode: () => void }) => {
     <Card><Head>How it looks in C++</Head><Code>{lesson.intro.exampleCode}</Code></Card>
     {k.stuck && <Card className="border-orange-500!"><Head>This is where many people give up</Head><p className="mb-2 text-lg">"{k.stuck[0]}"</p><p className="text-lg text-zinc-200">{k.stuck[1]}</p></Card>}
     {(corners[lesson.id] ?? []).map(c => <CornerCard key={c.q} c={c} />)}
+    {MORE[lesson.id] && <Card className="border-orange-500!"><Head>Interviews ask for this</Head><p className="mb-3 text-lg">{MORE[lesson.id][0]}</p><a className="font-bold text-orange-300 underline" href={'#' + MORE[lesson.id][1]}>{MORE[lesson.id][2]}</a></Card>}
     {bugs.filter(b => b.lesson === lesson.id).length > 0 && <Card><Head>Break it on purpose</Head><p className="mb-3 text-lg">Everybody gets errors. Meet the ones of this lesson now, on purpose, then they can not scare you later.</p><div className="flex flex-wrap gap-2">{bugs.filter(b => b.lesson === lesson.id).map(b => <a key={b.id} href={'#/debug/' + b.id} className="rounded-lg bg-zinc-800 px-3 py-2 font-bold hover:bg-zinc-700">{p.bugs.includes(b.id) && <Check size={16} className="mr-1 inline text-green-400" />}{b.title}</a>)}</div></Card>}
     <Card><Head>Quick question</Head><Quiz {...k.quiz} onRight={() => progress.quiz(lesson.id)} /></Card>
     <Card><details><summary className="cursor-pointer font-bold">The grown-up words, for tests and interviews</summary><p className="mt-3 text-zinc-300">{lesson.intro.story}</p><p className="mt-3 text-zinc-300"><Tick>{lesson.intro.efficiencyTip ?? ''}</Tick></p></details></Card>

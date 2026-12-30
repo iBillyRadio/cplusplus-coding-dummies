@@ -1,0 +1,4 @@
+import { tools, type Tool } from '../data/tools';
+const SIGN: Record<string, RegExp> = { vector: /\bvector\s*</, maxmin: /(?<![\w.])(max|min)\s*\(/, umap: /\bunordered_map\s*</, uset: /\bunordered_set\s*</, sort: /(?<![\w.])sort\s*\(/, string: /\.substr\s*\(/, pair: /\bpair\s*</, stack: /\bstack\s*</, queue: /(?<!_)\bqueue\s*</, pq: /\bpriority_queue\s*</, bounds: /\b(lower|upper)_bound\s*\(/, accumulate: /\baccumulate\s*\(/, maxel: /\b(max|min)_element\s*\(/, reverse: /(?<![\w.])reverse\s*\([^)]*begin/, swap: /\bswap\s*\(/, letters: /\b(isalnum|isdigit|tolower)\s*\(/, map: /(?<!_)\b(map|set)\s*</, abs: /\babs\s*\(/, iota: /\biota\s*\(/, deque: /\bdeque\s*</ };
+/** the tools from the toolbox that are in this code, the special ones first */
+export const toolsIn = (code: string): Tool[] => { const t = tools.filter(x => SIGN[x.id]?.test(code)), special = t.filter(x => x.id !== 'vector'); return special.length ? special : t; };

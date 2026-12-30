@@ -7,6 +7,8 @@ import { compiler, judge, type Verdict } from '../utils/run';
 import { coachProblem, type Advice } from '../utils/coach';
 import { CoachCard } from './Coach';
 import { OwnWay } from './OwnWay';
+import { speeds } from '../data/speed';
+import { HowFast, ToolChips } from './Speed';
 import { Btn, Card, Code, Head, Loading, StepPlayer } from './ui';
 
 import { indent, plain, pseudo } from '../data/pseudo';
@@ -97,7 +99,7 @@ const Real = ({ v, sample }: { v: Verdict; sample: boolean }) => { const w = ver
 const noted = (p: Problem) => { const pad = p.pattern === 'stdin' ? 2 : 4, all = pseudo[p.id].map(l => ' '.repeat(pad + indent(l)) + '// ' + plain(l)).join('\n');
   return p.pattern === 'stdin' ? p.start.replace('  \n', () => all + '\n') : p.start.replace(/\n {4}\n/, () => '\n' + all + '\n'); };
 
-const Solve = ({ p, start, name, onAll, real }: { p: Problem; start: string; name: string; onAll: () => void; real?: boolean }) => {
+const Solve = ({ p, start, name, onAll, real }: { p: Problem; start: string; name: string; onAll: (code: string) => void; real?: boolean }) => {
   const key = `gym_${p.id}_${name}`;
   const [code, setCode] = useState(() => draft.get(key, start));
   const [v, setV] = useState<Verdict | null>(null);
@@ -110,7 +112,7 @@ const Solve = ({ p, start, name, onAll, real }: { p: Problem; start: string; nam
     if (busy || !cc) return;
     setHelp(null); setLine(undefined);
     if (code.includes('___')) return setV({ tests: [], all: false, error: 'There is still a gap: ___' });
-    setBusy(true); const r = await judge(one ? { ...p, tests: p.tests.slice(0, 1) } : p, code); setBusy(false); setSample(one); setV(r); if (r.all && !one) onAll();
+    setBusy(true); const r = await judge(one ? { ...p, tests: p.tests.slice(0, 1) } : p, code); setBusy(false); setSample(one); setV(r); if (r.all && !one) onAll(code);
     if (!r.all && !real) await coach(r);
   };
   const coach = async (r: Verdict) => { if (asking) return; setAsking(true); const a = await coachProblem(p, code, r).catch(() => null); setAsking(false); if (a) { setHelp({ a, code }); setLine(a.line); } };
@@ -124,6 +126,7 @@ const Solve = ({ p, start, name, onAll, real }: { p: Problem; start: string; nam
     {v && real && !v.all && !help && <div><Btn plain disabled={asking} onClick={() => void coach(v)}><Lightbulb size={18} />{asking ? 'Looking at your code...' : 'Help me find it (a real test will not)'}</Btn></div>}
     {asking && !real && <p role="status" className="text-lg text-zinc-200">Looking at what your code did...</p>}
     {help && <CoachCard key={help.code + help.a.title} a={help.a} code={help.code} word={v && verdict(v) !== 'Compile Error' && !v.error ? verdict(v) : undefined} onLine={setLine} />}
+    {v && !real && !v.all && help && v.tests.length > 0 && v.tests.every(t => t.state === 'good' || t.state === 'slow') && <HowFast key={help.code} p={p} code={help.code} />}
     {v && !real && (help && !v.tests.length ? null : <Results v={help ? { ...v, error: '' } : v} />)}
   </div>;
 };
@@ -143,7 +146,7 @@ export const ProblemView = ({ p, alone }: { p: Problem; alone?: boolean }) => {
   const [spotted, setSpotted] = useState(false);
   const [plan, setPlan] = useState(1);
   const [ordered, setOrdered] = useState(false);
-  const [won, setWon] = useState(false);
+  const [won, setWon] = useState(false), [mine, setMine] = useState('');
   const c = useMemo(() => choices(p.pattern), [p]);
   const saved = useProgress().gym[p.id];
   const nextOne = problems[problems.indexOf(p) + 1];
@@ -154,8 +157,9 @@ export const ProblemView = ({ p, alone }: { p: Problem; alone?: boolean }) => {
       {saved && <span className="flex items-center gap-1 text-green-300"><Check size={18} />Solved. It comes back on {saved.due}.</span>}</div>
     <div className="grid gap-5 lg:grid-cols-2">
       <div className="grid content-start gap-4"><Ask p={p} />
-        {step >= 3 && won && <Card className="border-green-500!"><Head>{step === 4 ? 'Solved, all by yourself!' : 'All tests are green!'}</Head><p className="mb-3">Say it out loud, like in an interview: it costs {p.cost}. Why?</p>{step === 4 && <Usual p={p} />}
+        {step >= 3 && won && <Card className="border-green-500!"><Head>{step === 4 ? 'Solved, all by yourself!' : 'All tests are green!'}</Head><p className="mb-3">{step === 4 && speeds[p.id] ? 'Say out loud, like in an interview, what your code does and why it is right. And what does it cost? Guess below!' : `Say it out loud, like in an interview: it costs ${p.cost}. Why?`}</p>{step === 4 && <Usual p={p} />}
           {step === 3 ? <Btn onClick={() => show(4)}>Now alone<ArrowRight size={18} /></Btn> : <Btn onClick={() => { location.hash = nextOne ? '/gym/' + nextOne.id : '/test'; }}>Next problem<ArrowRight size={18} /></Btn>}</Card>}
+        {step === 4 && won && <HowFast key={mine} p={p} code={mine} />}
         {step >= 2 && <Card><details><summary className="cursor-pointer font-bold">Look at the plan again</summary><Plan p={p} n={5} /></details></Card>}
         {step >= 3 && <Card><details open={step === 3}><summary className="mb-2 cursor-pointer font-bold">The pseudocode</summary><Plain lines={pseudo[p.id]} /></details></Card>}
         {step === 4 && <Card><details><summary className="cursor-pointer font-bold"><Eye size={16} className="inline" /> I give up for today, show me</summary><p className="my-2 text-zinc-300">That is okay! Read it, close it, and write it from memory.</p><Code>{p.answer}</Code></details></Card>}
@@ -168,7 +172,7 @@ export const ProblemView = ({ p, alone }: { p: Problem; alone?: boolean }) => {
         {step === 2 && <div className="grid gap-4"><Card><Head>First you</Head><Own id={p.id} /></Card><Card><Head>Now put this plan in order</Head><Order lines={pseudo[p.id]} onDone={() => setOrdered(true)} />
           <div className="mt-4"><Btn plain={!ordered} onClick={() => show(3)}>{ordered ? 'Turn it into C++' : 'Skip to the code'}<ArrowRight size={18} /></Btn></div></Card></div>}
         {step === 3 && <Solve key="gaps" name="gaps" p={p} start={p.gaps} onAll={() => setWon(true)} />}
-        {step === 4 && <Solve key="alone" name="alone" p={p} start={p.start} onAll={() => { setWon(true); progress.solved(p.id, p.level === 'Easy' ? 60 : 100); draft.set(`gym_${p.id}_alone`, null); }} />}
+        {step === 4 && <Solve key="alone" name="alone" p={p} start={p.start} onAll={code => { setMine(code); setWon(true); progress.solved(p.id, p.level === 'Easy' ? 60 : 100); draft.set(`gym_${p.id}_alone`, null); }} />}
       </div>
     </div>
   </div>;
@@ -177,7 +181,8 @@ export const ProblemView = ({ p, alone }: { p: Problem; alone?: boolean }) => {
 const Usual = ({ p }: { p: Problem }) => <details className="mb-3"><summary className="cursor-pointer font-bold text-orange-300">Did you do it another way? It counts! Compare it with the usual way</summary>
   <OwnWay wanted={<>{pat(p.pattern).name}. {p.plan[3]}</>} code={p.answer} why={`It costs ${p.cost}. What does yours cost? If both cost the same, both are great answers. In an interview, say both ways out loud: that shows more than one right answer.`} /></details>;
 const Plan = ({ p, n }: { p: Problem; n: number }) => <ol className="mt-2 space-y-3">{['By hand', 'The slow way', 'What hurts', 'The trick'].slice(0, n).map((t, i) => <li key={t} className="text-lg"><b className="text-orange-300">{t}.</b> {p.plan[i]}</li>)}
-  {n >= 5 && <li className="text-lg"><b className="text-orange-300">Careful.</b> {p.traps}</li>}</ol>;
+  {n >= 5 && <li className="text-lg"><b className="text-orange-300">Careful.</b> {p.traps}</li>}
+  {n >= 4 && <li><p className="mb-2 text-zinc-300">From the toolbox (look what they cost!):</p><ToolChips code={p.answer} /></li>}</ol>;
 
 export const Spot = () => {
   const [list, setList] = useState(() => shuffle(spots));
@@ -209,7 +214,7 @@ export const Spot = () => {
 
 const MIN = 25;
 export const Interview = () => {
-  const [p, setP] = useState<Problem | null>(null), [left, setLeft] = useState(MIN * 60), [won, setWon] = useState(false), [seen, setSeen] = useState(false);
+  const [p, setP] = useState<Problem | null>(null), [left, setLeft] = useState(MIN * 60), [won, setWon] = useState(false), [seen, setSeen] = useState(false), [mine, setMine] = useState('');
   const ticking = p !== null && !won && !seen;
   useEffect(() => { if (!ticking) return; const end = Date.now() + left * 1000, t = setInterval(() => setLeft(Math.max(0, Math.round((end - Date.now()) / 1000))), 1000); return () => clearInterval(t);
     // the end time is fixed when the clock starts
@@ -224,8 +229,8 @@ export const Interview = () => {
   return <div className="mx-auto max-w-6xl">
     <div className="mb-4 flex items-center gap-4"><h1 className="text-3xl font-extrabold">Practice interview</h1><span role="timer" className={`font-mono text-2xl ${left < 300 ? 'text-orange-300' : ''}`}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span></div>
     <div className="grid gap-5 lg:grid-cols-2"><div className="grid content-start gap-4"><Ask p={p} hide={!won && !seen} />
-      {won || seen ? <Card><Head>{won ? `Solved in ${Math.max(1, MIN - Math.floor(left / 60))} minutes!` : 'Next time!'}</Head><p>The pattern was: <a className="text-orange-300 underline" href={'#/gym/pattern/' + p.pattern}>{pat(p.pattern).name}</a>. It costs {p.cost}.</p><Plan p={p} n={5} /><div className="mt-3"><Plain lines={pseudo[p.id]} /></div>{won && <Usual p={p} />}{seen && <div className="mt-3"><Code>{p.answer}</Code></div>}<div className="mt-4"><Btn onClick={start}>Another one</Btn></div></Card>
-        : <Card><details><summary className="cursor-pointer font-bold">I am stuck. A small push?</summary><p className="mt-2">What hurts in the slow way: {p.plan[2]}</p></details><div className="mt-3"><Btn plain onClick={() => setSeen(true)}>Stop and show me</Btn></div></Card>}</div>
-      <Solve key={p.id} name="test" real p={p} start={p.start} onAll={() => { if (!won && !seen) progress.solved(p.id, 100); setWon(true); }} /></div>
+      {won || seen ? <Card><Head>{won ? `Solved in ${Math.max(1, MIN - Math.floor(left / 60))} minutes!` : 'Next time!'}</Head><p>The pattern was: <a className="text-orange-300 underline" href={'#/gym/pattern/' + p.pattern}>{pat(p.pattern).name}</a>. The usual way costs {p.cost}.</p><Plan p={p} n={5} /><div className="mt-3"><Plain lines={pseudo[p.id]} /></div>{won && <Usual p={p} />}{seen && <div className="mt-3"><Code>{p.answer}</Code></div>}<div className="mt-4"><Btn onClick={start}>Another one</Btn></div></Card>
+        : <Card><details><summary className="cursor-pointer font-bold">I am stuck. A small push?</summary><p className="mt-2">What hurts in the slow way: {p.plan[2]}</p></details><div className="mt-3"><Btn plain onClick={() => setSeen(true)}>Stop and show me</Btn></div></Card>}{won && <HowFast key={mine} p={p} code={mine} />}</div>
+      <Solve key={p.id} name="test" real p={p} start={p.start} onAll={code => { if (!won && !seen) progress.solved(p.id, 100); setMine(code); setWon(true); }} /></div>
   </div>;
 };
