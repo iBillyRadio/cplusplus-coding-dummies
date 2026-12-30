@@ -9,7 +9,8 @@ Many people give up at data structures and algorithms. Many more finish a degree
 - **49 lessons** in the order of a computer science degree: Programming I, Programming II, Systems Programming, Project, Data Structures and Algorithms, Software Engineering. Every lesson has one story, small words, a quick question, and three steps of real code.
 - **Moving pictures** for the hard ideas: sorting, recursion, pointers, linked lists, hash tables, trees, heaps, graphs and more. Go step by step, forward and back.
 - **"You already know half of this"**: every lesson says what it is built from, and **How it all connects** shows the whole map.
-- **Interview gym**: 30 problems in 14 patterns. Each one goes *spot the pattern → plan → fill the gaps → alone*. Solved problems come back after 1, 3, 7, 14 and 30 days.
+- **Interview gym**: 30 problems in 14 patterns. Each one goes *spot the pattern → plan → pseudocode → fill the gaps → alone*. Solved problems come back after 1, 3, 7, 14 and 30 days.
+- **Pseudocode**: how to get from an example to a plan in normal words, and from the plan to C++, line by line.
 - **Spot the pattern**: read a question, say which tool fits. No code. This is the part school does not train.
 - **Practice interview**: a random problem, 25 minutes, no hints about the pattern.
 - **Your code really runs** against test cases, with a check for answers that are right but too slow.

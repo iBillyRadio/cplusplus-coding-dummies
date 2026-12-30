@@ -10,6 +10,7 @@ const { HERE } = await load<typeof import('../src/data/stage')>('/src/data/stage
 const { courses, names } = await load<typeof import('../src/data/courses')>('/src/data/courses.ts');
 const { kid } = await load<typeof import('../src/data/kid')>('/src/data/kid.ts');
 const { problems, patterns, spots } = await load<typeof import('../src/data/practice')>('/src/data/practice.ts');
+const { pseudo } = await load<typeof import('../src/data/pseudo')>('/src/data/pseudo.ts');
 const { accepts } = await load<typeof import('../src/utils/validation')>('/src/utils/validation.ts');
 const { program, readTests, sameText, sameSaid } = await load<typeof import('../src/utils/harness')>('/src/utils/harness.ts');
 
@@ -24,6 +25,7 @@ ids.forEach((id, i) => {
   must(kid[id], `${id}: no story`);
   kid[id]?.needs.forEach(([n]) => must(ids.indexOf(n) >= 0 && ids.indexOf(n) < i, `${id} needs ${n}, but that comes later`));
 });
+problems.forEach(p => must(pseudo[p.id]?.length > 3, `${p.id}: no pseudocode`));
 problems.forEach(p => must(patterns.some(x => x.id === p.pattern), `${p.id}: unknown pattern`));
 patterns.forEach(p => { must(problems.some(x => x.pattern === p.id), `${p.id}: no problem`); p.lessons.forEach(l => must(ids.includes(l), `${p.id}: unknown lesson ${l}`)); });
 spots.forEach(s => must(patterns.some(p => p.id === s.pattern) && s.q.split(s.clue).length === 2, `spot "${s.q}": unknown pattern or clue`));

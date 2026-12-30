@@ -1,10 +1,13 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, CheckCircle, Circle, Eye, Play, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle, Circle, Eye, ListOrdered, Play, RotateCcw } from 'lucide-react';
 import { patterns, problems, spots, type Problem } from '../data/practice';
 import { names } from '../data/courses';
 import { day, draft, progress, useProgress } from '../utils/progress';
 import { compiler, judge, type Verdict } from '../utils/run';
 import { Btn, Card, Code, Head, StepPlayer } from './ui';
+
+import { indent, plain, pseudo } from '../data/pseudo';
+import { Order, Own, Plain } from './Pseudo';
 
 const Editor = lazy(() => import('./Editor'));
 const shuffle = <T,>(a: readonly T[]): T[] => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -34,7 +37,7 @@ export const Gym = () => {
     <Card className="my-5"><div className="space-y-3 text-lg">
       <p>You can know every data structure and still get stuck on LeetCode. That is normal! School teaches you the tools. The question never tells you WHICH tool.</p>
       <p>So here you train that one thing: read, spot the pattern, then build. Every problem goes the same way:</p>
-      <ol className="ml-6 list-decimal space-y-1"><li><b>Spot</b> the pattern. No code yet.</li><li><b>Plan</b> in small words: by hand, the slow way, what hurts, the trick.</li><li><b>Fill the gaps</b> in the code.</li><li><b>Alone</b>, from an empty page. Only this counts as solved.</li></ol>
+      <ol className="ml-6 list-decimal space-y-1"><li><b>Spot</b> the pattern. No code yet.</li><li><b>Plan</b> in small words: by hand, the slow way, what hurts, the trick.</li><li><b>Pseudocode</b>: the plan line by line, in normal words. <a className="text-orange-300 underline" href="#/pseudo">Never done that? Start here.</a></li><li><b>Fill the gaps</b> in the code.</li><li><b>Alone</b>, from an empty page. Only this counts as solved.</li></ol>
       <p>Solved problems come back after 1, 3, 7, 14 and 30 days, so they stay in your head.</p></div></Card>
     {due.length > 0 && <Card className="mb-5 border-orange-500!"><Head>Again today</Head><div className="flex flex-wrap gap-2">{due.map(d => <a key={d.id} href={`#/gym/${d.id}`} className="rounded-lg bg-orange-800 px-3 py-2 font-bold hover:bg-orange-700">{d.title}</a>)}</div></Card>}
     <div className="grid gap-4 md:grid-cols-2">{patterns.map(t => { const all = problems.filter(x => x.pattern === t.id);
@@ -68,6 +71,10 @@ const Results = ({ v }: { v: Verdict }) => <div role="status" className="grid ga
   </div>)}
 </div>;
 
+/** the plan as comments inside the empty function */
+const noted = (p: Problem) => { const pad = p.pattern === 'stdin' ? 2 : 4, all = pseudo[p.id].map(l => ' '.repeat(pad + indent(l)) + '// ' + plain(l)).join('\n');
+  return p.pattern === 'stdin' ? p.start.replace('  \n', () => all + '\n') : p.start.replace(/\n {4}\n/, () => '\n' + all + '\n'); };
+
 const Solve = ({ p, start, name, onAll }: { p: Problem; start: string; name: string; onAll: () => void }) => {
   const key = `gym_${p.id}_${name}`;
   const [code, setCode] = useState(() => draft.get(key, start));
@@ -83,7 +90,8 @@ const Solve = ({ p, start, name, onAll }: { p: Problem; start: string; name: str
   };
   return <div className="grid gap-3">
     <div className="h-[52vh]"><Suspense fallback={<p>Loading...</p>}><Editor code={code} onChange={edit} onRun={() => void go()} /></Suspense></div>
-    <div className="flex flex-wrap gap-2"><Btn onClick={() => void go()} disabled={busy || !cc}><Play size={18} />{busy ? 'Working...' : 'Run all tests'}</Btn><Btn plain onClick={() => { if (code === start || confirm('Start again? What you typed goes away.')) { edit(start); setV(null); } }}><RotateCcw size={18} />Start again</Btn></div>
+    <div className="flex flex-wrap gap-2"><Btn onClick={() => void go()} disabled={busy || !cc}><Play size={18} />{busy ? 'Working...' : 'Run all tests'}</Btn><Btn plain onClick={() => { if (code === start || confirm('Start again? What you typed goes away.')) { edit(start); setV(null); } }}><RotateCcw size={18} />Start again</Btn>
+      {name === 'alone' && <Btn plain onClick={() => { if (code === start || confirm('This replaces what you typed. Okay?')) edit(noted(p)); }}><ListOrdered size={18} />Put in the pseudocode as comments</Btn>}</div>
     {cc === null && <p className="rounded-xl border border-orange-500 bg-black p-3">There is no C++ compiler here, so the tests can not run. On your own computer: install Visual Studio with C++, or g++, and start the app with <code>npm run dev</code>.</p>}
     {v && <Results v={v} />}
   </div>;
@@ -96,11 +104,12 @@ const Ask = ({ p, hide }: { p: Problem; hide?: boolean }) => <Card>
   <pre className="mt-3 whitespace-pre-wrap rounded-xl bg-zinc-900 p-3 font-mono text-sm">{p.example}</pre>
 </Card>;
 
-const STEPS = ['Spot', 'Plan', 'Fill the gaps', 'Alone'];
+const STEPS = ['Spot', 'Plan', 'Pseudocode', 'Fill the gaps', 'Alone'];
 export const ProblemView = ({ p }: { p: Problem }) => {
   const [step, setStep] = useState(0);
   const [spotted, setSpotted] = useState(false);
   const [plan, setPlan] = useState(1);
+  const [ordered, setOrdered] = useState(false);
   const [won, setWon] = useState(false);
   const c = useMemo(() => choices(p.pattern), [p]);
   const saved = useProgress().gym[p.id];
@@ -112,18 +121,21 @@ export const ProblemView = ({ p }: { p: Problem }) => {
       {saved && <span className="flex items-center gap-1 text-green-300"><Check size={18} />Solved. It comes back on {saved.due}.</span>}</div>
     <div className="grid gap-5 lg:grid-cols-2">
       <div className="grid content-start gap-4"><Ask p={p} />
-        {step >= 2 && won && <Card className="border-green-500!"><Head>{step === 3 ? 'Solved, all by yourself!' : 'All tests are green!'}</Head><p className="mb-3">Say it out loud, like in an interview: it costs {p.cost}. Why?</p>
-          {step === 2 ? <Btn onClick={() => show(3)}>Now alone<ArrowRight size={18} /></Btn> : <Btn onClick={() => { location.hash = nextOne ? '/gym/' + nextOne.id : '/test'; }}>Next problem<ArrowRight size={18} /></Btn>}</Card>}
+        {step >= 3 && won && <Card className="border-green-500!"><Head>{step === 4 ? 'Solved, all by yourself!' : 'All tests are green!'}</Head><p className="mb-3">Say it out loud, like in an interview: it costs {p.cost}. Why?</p>
+          {step === 3 ? <Btn onClick={() => show(4)}>Now alone<ArrowRight size={18} /></Btn> : <Btn onClick={() => { location.hash = nextOne ? '/gym/' + nextOne.id : '/test'; }}>Next problem<ArrowRight size={18} /></Btn>}</Card>}
         {step >= 2 && <Card><details><summary className="cursor-pointer font-bold">Look at the plan again</summary><Plan p={p} n={5} /></details></Card>}
-        {step === 3 && <Card><details><summary className="cursor-pointer font-bold"><Eye size={16} className="inline" /> I give up for today, show me</summary><p className="my-2 text-zinc-300">That is okay! Read it, close it, and write it from memory.</p><Code>{p.answer}</Code></details></Card>}
+        {step >= 3 && <Card><details open={step === 3}><summary className="mb-2 cursor-pointer font-bold">The pseudocode</summary><Plain lines={pseudo[p.id]} /></details></Card>}
+        {step === 4 && <Card><details><summary className="cursor-pointer font-bold"><Eye size={16} className="inline" /> I give up for today, show me</summary><p className="my-2 text-zinc-300">That is okay! Read it, close it, and write it from memory.</p><Code>{p.answer}</Code></details></Card>}
       </div>
       <div>
         {step === 0 && <Card><Head>Which pattern do you smell?</Head>
           {p.pattern === 'stdin' ? <><p className="mb-3 text-lg">{pat('stdin').kid}</p><Btn onClick={() => show(1)}>To the plan<ArrowRight size={18} /></Btn></>
             : <><p className="mb-3 text-lg">Do not think about code yet. Which one could help here?</p><Choose ids={c} right={p.pattern} why={`Clue words: ${pat(p.pattern).clues}.`} onRight={() => { if (!spotted) progress.spot(); setSpotted(true); }} />{spotted && <Btn onClick={() => show(1)}>To the plan<ArrowRight size={18} /></Btn>}</>}</Card>}
-        {step === 1 && <Card><Plan p={p} n={plan} /><div className="mt-4">{plan < 5 ? <Btn onClick={() => setPlan(plan + 1)}>And then?<ArrowRight size={18} /></Btn> : <Btn onClick={() => show(2)}>Fill the gaps<ArrowRight size={18} /></Btn>}</div></Card>}
-        {step === 2 && <Solve key="gaps" name="gaps" p={p} start={p.gaps} onAll={() => setWon(true)} />}
-        {step === 3 && <Solve key="alone" name="alone" p={p} start={p.start} onAll={() => { setWon(true); progress.solved(p.id, p.level === 'Easy' ? 60 : 100); draft.set(`gym_${p.id}_alone`, null); }} />}
+        {step === 1 && <Card><Plan p={p} n={plan} /><div className="mt-4">{plan < 5 ? <Btn onClick={() => setPlan(plan + 1)}>And then?<ArrowRight size={18} /></Btn> : <Btn onClick={() => show(2)}>Write the pseudocode<ArrowRight size={18} /></Btn>}</div></Card>}
+        {step === 2 && <div className="grid gap-4"><Card><Head>First you</Head><Own id={p.id} /></Card><Card><Head>Now put this plan in order</Head><Order lines={pseudo[p.id]} onDone={() => setOrdered(true)} />
+          <div className="mt-4"><Btn plain={!ordered} onClick={() => show(3)}>{ordered ? 'Turn it into C++' : 'Skip to the code'}<ArrowRight size={18} /></Btn></div></Card></div>}
+        {step === 3 && <Solve key="gaps" name="gaps" p={p} start={p.gaps} onAll={() => setWon(true)} />}
+        {step === 4 && <Solve key="alone" name="alone" p={p} start={p.start} onAll={() => { setWon(true); progress.solved(p.id, p.level === 'Easy' ? 60 : 100); draft.set(`gym_${p.id}_alone`, null); }} />}
       </div>
     </div>
   </div>;
@@ -170,12 +182,12 @@ export const Interview = () => {
   const start = () => { const q = shuffle(problems.filter(x => x !== p))[0]; draft.set(`gym_${q.id}_test`, null); setP(q); setLeft(MIN * 60); setWon(false); setSeen(false); };
   if (!p) return <div className="mx-auto max-w-3xl"><h1 className="mb-5 text-3xl font-extrabold">Practice interview</h1><Card><div className="space-y-3 text-lg">
     <p>One problem you do not choose. {MIN} minutes. Nobody tells you the pattern. Talk out loud while you think!</p>
-    <ol className="ml-6 list-decimal"><li>Say the question again in your own words.</li><li>Do the example by hand.</li><li>Ask: can it be empty? Below zero? Are there twins? Very many?</li><li>Say the slow way and what it costs.</li><li>Say what hurts, and which pattern helps.</li><li>Write it. Walk through it with the example.</li></ol>
+    <ol className="ml-6 list-decimal"><li>Say the question again in your own words.</li><li>Do the example by hand.</li><li>Ask: can it be empty? Below zero? Are there twins? Very many?</li><li>Say the slow way and what it costs.</li><li>Say what hurts, and which pattern helps.</li><li>Write the plan in pseudocode, one small step per line.</li><li>Turn it into C++. Walk through it with the example.</li></ol>
     <p className="text-zinc-300">Clock at zero? Nothing bad happens. Go on.</p></div><div className="mt-4"><Btn onClick={start}>Start the clock</Btn></div></Card></div>;
   return <div className="mx-auto max-w-6xl">
     <div className="mb-4 flex items-center gap-4"><h1 className="text-3xl font-extrabold">Practice interview</h1><span role="timer" className={`font-mono text-2xl ${left < 300 ? 'text-orange-300' : ''}`}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span></div>
     <div className="grid gap-5 lg:grid-cols-2"><div className="grid content-start gap-4"><Ask p={p} hide={!won && !seen} />
-      {won || seen ? <Card><Head>{won ? `Solved in ${Math.max(1, MIN - Math.floor(left / 60))} minutes!` : 'Next time!'}</Head><p>The pattern was: <a className="text-orange-300 underline" href={'#/gym/pattern/' + p.pattern}>{pat(p.pattern).name}</a>. It costs {p.cost}.</p><Plan p={p} n={5} />{seen && <div className="mt-3"><Code>{p.answer}</Code></div>}<div className="mt-4"><Btn onClick={start}>Another one</Btn></div></Card>
+      {won || seen ? <Card><Head>{won ? `Solved in ${Math.max(1, MIN - Math.floor(left / 60))} minutes!` : 'Next time!'}</Head><p>The pattern was: <a className="text-orange-300 underline" href={'#/gym/pattern/' + p.pattern}>{pat(p.pattern).name}</a>. It costs {p.cost}.</p><Plan p={p} n={5} /><div className="mt-3"><Plain lines={pseudo[p.id]} /></div>{seen && <div className="mt-3"><Code>{p.answer}</Code></div>}<div className="mt-4"><Btn onClick={start}>Another one</Btn></div></Card>
         : <Card><details><summary className="cursor-pointer font-bold">I am stuck. A small push?</summary><p className="mt-2">What hurts in the slow way: {p.plan[2]}</p></details><div className="mt-3"><Btn plain onClick={() => setSeen(true)}>Stop and show me</Btn></div></Card>}</div>
       <Solve key={p.id} name="test" p={p} start={p.start} onAll={() => { if (!won && !seen) progress.solved(p.id, 100); setWon(true); }} /></div>
   </div>;

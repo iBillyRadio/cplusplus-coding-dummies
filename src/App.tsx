@@ -4,6 +4,7 @@ import { patterns, problems } from './data/practice';
 import { Layout } from './components/Layout';
 import { LessonView } from './components/LessonView';
 import { Gym, Interview, PatternView, ProblemView, Spot } from './components/Gym';
+import { PseudoView } from './components/Pseudo';
 import { MapView } from './components/MapView';
 
 const place = () => location.hash.slice(1) || '/map';
@@ -16,6 +17,7 @@ const screen = (here: string) => {
     const p = problems.find(x => x.id === id);
     return p ? <ProblemView p={p} /> : <Gym />;
   }
+  if (page === 'pseudo') return <PseudoView />;
   if (page === 'spot') return <Spot />;
   if (page === 'test') return <Interview />;
   return <MapView />;
