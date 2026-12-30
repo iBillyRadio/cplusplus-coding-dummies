@@ -185,7 +185,7 @@ export const Spot = () => {
   return <div className="mx-auto max-w-3xl">
     <h1 className="text-3xl font-extrabold">Spot the pattern</h1>
     <details className="my-4 text-lg text-zinc-200" open={i === 0}><summary className="cursor-pointer font-bold">New here? What is a pattern?</summary>
-      <p className="mt-2">A pattern is a way to solve a puzzle that works for many puzzles. There are only about 13 of them. Interview questions are the same few puzzles in new clothes.</p>
+      <p className="mt-2">A pattern is a way to solve a puzzle that works for many puzzles. There are only about {patterns.length - 1} of them. Interview questions are the same few puzzles in new clothes.</p>
       <p className="mt-2">Read the question. Look at the example and solve it with your eyes. Then ask: which of the four would help me do that? You write no code, and a wrong guess costs nothing.</p></details>
     {s ? <Card>
       <p className="mb-2 text-sm text-zinc-400">{i + 1} of {list.length}</p>
