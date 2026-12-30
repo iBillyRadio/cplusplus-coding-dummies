@@ -1,79 +1,28 @@
-import { useState, useEffect } from 'react'
-import './App.css'
-import { lessons, MODULE_SKILLS } from './data/lessons'
-import { Layout } from './components/Layout'
-import { LessonView } from './components/LessonView'
+import { useEffect, useState } from 'react';
+import { lessons } from './data/lessons';
+import { patterns, problems } from './data/practice';
+import { Layout } from './components/Layout';
+import { LessonView } from './components/LessonView';
+import { Gym, Interview, PatternView, ProblemView, Spot } from './components/Gym';
+import { MapView } from './components/MapView';
 
-function App() {
-  // Load state from local storage or default to 0
-  const [currentLessonIndex, setCurrentLessonIndex] = useState(() => {
-    const saved = localStorage.getItem('currentLessonIndex');
-    const parsed = saved ? parseInt(saved, 10) : 0;
-    // Safety check: ensure index is within bounds (prevents crash if lessons removed)
-    if (isNaN(parsed) || parsed < 0 || parsed >= lessons.length) {
-      return 0;
-    }
-    return parsed;
-  });
+const place = () => location.hash.slice(1) || '/map';
 
-  const [unlockedLessonIndex, setUnlockedLessonIndex] = useState(() => {
-    const saved = localStorage.getItem('unlockedLessonIndex');
-    return saved ? parseInt(saved, 10) : 0;
-  });
+const screen = (here: string) => {
+  const [, page, id, more] = here.split('/');
+  if (page === 'learn') { const i = lessons.findIndex(l => l.id === id); if (i >= 0) return <LessonView lesson={lessons[i]} next={lessons[i + 1]?.id} />; }
+  if (page === 'gym') {
+    if (id === 'pattern' && patterns.some(p => p.id === more)) return <PatternView id={more} />;
+    const p = problems.find(x => x.id === id);
+    return p ? <ProblemView p={p} /> : <Gym />;
+  }
+  if (page === 'spot') return <Spot />;
+  if (page === 'test') return <Interview />;
+  return <MapView />;
+};
 
-  // Save state to local storage whenever it changes
-  useEffect(() => {
-    localStorage.setItem('currentLessonIndex', currentLessonIndex.toString());
-  }, [currentLessonIndex]);
-
-  useEffect(() => {
-    localStorage.setItem('unlockedLessonIndex', unlockedLessonIndex.toString());
-  }, [unlockedLessonIndex]);
-
-  const handleLessonComplete = () => {
-    const currentLesson = lessons[currentLessonIndex];
-
-    // Only advance unlock if we finished the furthest unlocked lesson
-    if (currentLessonIndex === unlockedLessonIndex) {
-      setUnlockedLessonIndex(prev => Math.min(prev + 1, lessons.length - 1));
-
-      // Check for module completion
-      // If we are at the last lesson OR the next lesson is in a different module
-      const isLastLesson = currentLessonIndex === lessons.length - 1;
-      const nextLesson = lessons[currentLessonIndex + 1];
-
-      if (isLastLesson || (nextLesson && nextLesson.module !== currentLesson.module)) {
-        const skill = MODULE_SKILLS[currentLesson.module];
-        // Small delay to let the UI update first potentially, or just alert immediately
-        setTimeout(() => {
-          alert(`🎉 Module Completed: ${currentLesson.module}\n\nSkill Unlocked: ${skill} 🏆`);
-        }, 100);
-      }
-    }
-
-    if (currentLessonIndex < lessons.length - 1) {
-      setCurrentLessonIndex(prev => prev + 1);
-    } else {
-      // Course complete
-      alert("Congratulations! You've finished the basic course!");
-    }
-  };
-
-  return (
-    <Layout
-      currentLessonIndex={currentLessonIndex}
-      totalLessons={lessons.length}
-      lessons={lessons}
-      unlockedLessonIndex={unlockedLessonIndex}
-      onSelectLesson={setCurrentLessonIndex}
-    >
-      <LessonView
-        key={currentLessonIndex}
-        lesson={lessons[currentLessonIndex]}
-        onComplete={handleLessonComplete}
-      />
-    </Layout>
-  )
+export default function App() {
+  const [here, setHere] = useState(place);
+  useEffect(() => { const f = () => setHere(place()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  return <Layout here={here}>{screen(here)}</Layout>;
 }
-
-export default App

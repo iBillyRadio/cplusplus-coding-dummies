@@ -1,62 +1,47 @@
-# CplusplusCodingDummies 🚀
+# CplusplusCodingDummies
 
-> **Master C++ Logic without the Syntax Headache.**
+**C++ explained as if you are 8, from "Hello World" to the coding interview.**
 
-**CplusplusCodingDummies** is an interactive, gamified learning platform designed to teach C++ fundamentals to absolute beginners. By focusing on logic patterns and visual feedback, it helps learners bridge the gap between "Hello World" and actual algorithms.
+Many people give up at data structures and algorithms. Many more finish a degree and still freeze in front of LeetCode or HackerRank. This app is for both.
 
-![Platform Preview](public/vite.svg)
+## What is inside
 
-## 🌟 Features
+- **49 lessons** in the order of a computer science degree: Programming I, Programming II, Systems Programming, Project, Data Structures and Algorithms, Software Engineering. Every lesson has one story, small words, a quick question, and three steps of real code.
+- **Moving pictures** for the hard ideas: sorting, recursion, pointers, linked lists, hash tables, trees, heaps, graphs and more. Go step by step, forward and back.
+- **"You already know half of this"**: every lesson says what it is built from, and **How it all connects** shows the whole map.
+- **Interview gym**: 30 problems in 14 patterns. Each one goes *spot the pattern → plan → fill the gaps → alone*. Solved problems come back after 1, 3, 7, 14 and 30 days.
+- **Spot the pattern**: read a question, say which tool fits. No code. This is the part school does not train.
+- **Practice interview**: a random problem, 25 minutes, no hints about the pattern.
+- **Your code really runs** against test cases, with a check for answers that are right but too slow.
 
-*   **Interactive Curriculum**: From Variables to Data Structures (Vectors, Maps) and Algorithms.
-*   **Smart Code Validation**: Checks your *logic*, not just your variable names. Regex-powered verification allows you to code your way.
-*   **Visual Feedback**: Real-time state tracking and "Code Decrypted" panels that verify your syntax step-by-step.
-*   **Gamified Progression**: Unlock modules (PG1, PG2, DSA, Interview Prep) as you master skills.
-*   **Professional UI**: sleek, dark-mode interface built for focus.
+The problems are told in our own words. "The real one" names a similar problem on LeetCode or HackerRank, so you can go and try it there.
 
-## 🛠️ Tech Stack
+## Start
 
-*   **Frontend**: React 19, TypeScript
-*   **Build Tool**: Vite
-*   **Styling**: TailwindCSS, Lucide React
-*   **State Management**: React Hooks & LocalStorage persistence
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-*   Node.js (v18 or higher)
-*   npm or yarn
-
-### Installation
-
-1.  Clone the repository:
-    ```bash
-    git clone https://github.com/yourusername/cplusplus-coding-dummies.git
-    ```
-2.  Install dependencies:
-    ```bash
-    npm install
-    ```
-3.  Start the development server:
-    ```bash
-    npm run dev
-    ```
-
-## 📦 Deployment
-
-To build for production:
+You need [Node.js](https://nodejs.org) 20.19 or newer, and a C++ compiler: Visual Studio with "Desktop development with C++", or `g++` / `clang++`.
 
 ```bash
-npm run build
+npm install
+npm run dev
 ```
 
-The output will be in the `dist/` folder, ready to be deployed to Vercel, Netlify, or GitHub Pages.
+On Windows you can double-click `START.bat`.
 
-## 🤝 Contributing
+Without a compiler (or as a hosted web page) the lessons still work and check the text of your code. The interview gym needs the compiler to run its tests.
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Your code is compiled and run on your own computer, as a normal program with a time limit but without a sandbox. Only run code you trust. Only the app itself, on the same computer, may use the runner.
 
----
+## For people who change things
 
-*Built with ❤️ for the C++ Community.*
+| Command | What it does |
+| --- | --- |
+| `npm test` | compiles the answers of the 16 newest lessons and of every problem, runs them, and checks that an untouched lesson is not accepted |
+| `npm run lint` | looks for mistakes in the app's code |
+| `npm run build` | builds the web page into `dist/` |
+
+- `src/data/courses.ts`: order and names of the lessons
+- `src/data/kid.ts`: the stories · `src/data/firstSteps.ts`, `newLessons.ts`: the code steps
+- `src/data/visuals.ts`: the moving pictures · `src/data/practice.ts`: the interview gym
+- `tools/cppRunner.ts`: compiles and runs the code
+
+The order of the lessons follows the public catalog of Full Sail University's Computer Science associate degree. This project is not made by, connected to or approved by Full Sail University, LeetCode or HackerRank.
