@@ -8,7 +8,7 @@ export interface ExamResult { exam: string; date: string; n: number; right: numb
 export interface Certs { done: string[]; labs: string[]; miss: string[]; exams: ExamResult[] }
 export interface Progress { certs: Certs; bugs: string[]; pats: Record<string, Again>; revisit: string[]; gauge?: GaugeResult; done: string[]; stage: Record<string, number>; quiz: string[]; xp: number; streak: number; last: string; gym: Record<string, Again> }
 
-const KEY = 'cpp-dummies';
+const KEY = 'cpp-dummies';   // the old name of the site. Never change it: everybody would lose their progress
 export const day = (plus = 0) => { const d = new Date(); d.setDate(d.getDate() + plus); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const WAIT = [1, 3, 7, 14, 30];
 

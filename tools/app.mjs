@@ -9,7 +9,7 @@ const PORT = 5173, URL_ = `http://localhost:${PORT}/`;   // always the same addr
 const QUIET_MS = 10 * 60_000;
 process.chdir(root);
 
-const running = async () => { try { return (await (await fetch(URL_, { signal: AbortSignal.timeout(1500) })).text()).includes('C++ for Dummies'); } catch { return false; } };
+const running = async () => { try { return (await (await fetch(URL_, { signal: AbortSignal.timeout(1500) })).text()).includes('<title>ABCplusplus'); } catch { return false; } };
 
 /** a window without tabs in the usual browser, so that the progress is the same as in the browser */
 const show = () => {

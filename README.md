@@ -1,4 +1,4 @@
-# CplusplusCodingDummies
+# ABCplusplus
 
 **C++ explained as if you are 8, from "Hello World" to the coding interview.**
 
@@ -39,7 +39,7 @@ npm install
 npm run dev
 ```
 
-On Windows you can double-click `START.bat`. To open it like any other program, double-click `MAKE-SHORTCUT.bat` once: it puts **C++ for Dummies** on the desktop and in the Start menu.
+On Windows you can double-click `START.bat`. To open it like any other program, double-click `MAKE-SHORTCUT.bat` once: it puts **ABCplusplus** on the desktop and in the Start menu.
 
 Without a compiler on your computer, the app uses the one inside the page (see above). Only very old browsers can not do that: there the lessons check the text of your code.
 

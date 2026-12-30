@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { CheckCircle, Circle, Compass, RotateCcw, Dumbbell, Eye, Flame, ListOrdered, Repeat, Award, Bug, CircleHelp, Map as MapIcon, ScanSearch, Menu, Terminal, Timer, X, Building2, Gauge, Wrench } from 'lucide-react';
+import { CheckCircle, Circle, Compass, RotateCcw, Dumbbell, Eye, Flame, ListOrdered, Repeat, Award, Bug, CircleHelp, Map as MapIcon, ScanSearch, Menu, Terminal, Timer, X, Building2, Gauge, Wrench, Heart } from 'lucide-react';
 import { courses, names } from '../data/courses';
 import { CertNav } from './certs/CertNav';
 import { NavLink as Link } from './ui';
@@ -13,7 +13,7 @@ export const Layout = ({ here, children }: { here: string; children: ReactNode }
   return <div className="flex h-full bg-zinc-700">
     <button aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpenAt(open ? '' : here)} className="fixed right-3 top-3 z-30 rounded-lg bg-orange-700 p-2 lg:hidden">{open ? <X /> : <Menu />}</button>
     <aside className={`${open ? 'fixed inset-0 z-20 w-full' : 'hidden'} overflow-y-auto border-r border-zinc-600 bg-zinc-800 p-4 lg:static lg:block lg:w-76 lg:shrink-0`}>
-      <a href="#/map" className="mb-4 flex items-center gap-3 text-lg font-bold"><span className="rounded-lg bg-orange-600 p-2"><Terminal size={22} /></span>CplusplusCodingDummies</a>
+      <a href="#/map" className="mb-4 flex items-center gap-3 text-lg font-bold"><span className="rounded-lg bg-orange-600 p-2"><Terminal size={22} /></span>ABCplusplus</a>
       <div className="mb-4 rounded-xl bg-black p-3 text-sm">
         <div className="flex justify-between"><b>Level {lv.n}</b><span className="flex items-center gap-1"><Flame size={16} className={streak ? 'text-orange-400' : 'text-zinc-500'} />{streak} {streak === 1 ? 'day' : 'days'} in a row</span></div>
         <div className="my-2 h-2 rounded bg-zinc-700"><div className="h-2 rounded bg-orange-500" style={{ width: `${lv.part * 100}%` }} /></div>
@@ -40,7 +40,8 @@ export const Layout = ({ here, children }: { here: string; children: ReactNode }
             {c.lessons.map(l => <Link key={l} to={'/learn/' + l} here={here}>{p.revisit.includes(l) ? <RotateCcw size={15} className="shrink-0 text-orange-400" aria-label="look at it again" /> : p.done.includes(l) ? <CheckCircle size={15} className="shrink-0 text-green-400" aria-label="done" /> : <Circle size={15} className="shrink-0 text-zinc-500" />}{names[l]}</Link>)}
           </details>; })}
       </nav>}
-      {!here.startsWith('/certs') && <p className="mt-6 border-t border-zinc-600 pt-4 text-xs text-zinc-400">Follows the order of the programming classes in Full Sail University's Computer Science associate degree, then goes on to Expert C++. Not made by or connected to Full Sail.</p>}
+      {!here.startsWith('/certs') && <div className="mt-6 border-t border-zinc-600 pt-3"><Link to="/about" here={here}><Heart size={16} />About me</Link></div>}
+      {!here.startsWith('/certs') && <p className="mt-3 text-xs text-zinc-400">Follows the order of the programming classes in Full Sail University's Computer Science associate degree, then goes on to Expert C++. Not made by or connected to Full Sail.</p>}
     </aside>
     <main key={here} className="min-w-0 flex-1 overflow-y-auto p-4 pt-14 lg:p-8">{children}</main>
   </div>;

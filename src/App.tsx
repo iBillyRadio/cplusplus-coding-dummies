@@ -11,6 +11,7 @@ import { MapView } from './components/MapView';
 import { DebugView } from './components/Debug';
 import { PatternDrill } from './components/Patterns';
 import { CompaniesView, FasterView, ToolsView } from './components/Tools';
+import { AboutView } from './components/About';
 import { ErrorsView } from './components/Errors';
 import { CertsView } from './components/certs/Certs';
 
@@ -34,6 +35,7 @@ const screen = (here: string) => {
   if (page === 'tools') return <ToolsView key={id} id={id} />;
   if (page === 'faster') return <FasterView id={id} />;
   if (page === 'companies') return <CompaniesView />;
+  if (page === 'about') return <AboutView />;
   if (page === 'spot') return <Spot />;
   if (page === 'test') return <Interview />;
   return <MapView />;
