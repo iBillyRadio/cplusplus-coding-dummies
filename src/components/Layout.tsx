@@ -18,6 +18,7 @@ export const Layout = ({ here, children }: { here: string; children: ReactNode }
         <div className="flex justify-between"><b>Level {lv.n}</b><span className="flex items-center gap-1"><Flame size={16} className={streak ? 'text-orange-400' : 'text-zinc-500'} />{streak} {streak === 1 ? 'day' : 'days'} in a row</span></div>
         <div className="my-2 h-2 rounded bg-zinc-700"><div className="h-2 rounded bg-orange-500" style={{ width: `${lv.part * 100}%` }} /></div>
         <span className="text-zinc-400">{p.xp} of {lv.next} points</span>
+        <a href="#/save" className="mt-1 block text-orange-300 underline">Take my progress with me</a>
       </div>
       {here.startsWith('/certs') ? <CertNav here={here} /> : <nav className="space-y-1">
         <Link to="/certs" here={here}><Award size={16} />IT certificates (CompTIA)</Link>

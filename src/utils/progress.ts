@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { lessons, oldOrder } from '../data/lessons';
+import { merge } from './keep';
 import { levelNow, wholeList, type Got } from '../data/gauge';
 
 interface Again { box: number; due: string }   // the more often you solve it, the later it comes back
@@ -37,6 +38,8 @@ export const useProgress = () => useSyncExternalStore(f => { ears.add(f); return
 
 const earn = (xp: number): Partial<Progress> => ({ xp: now.xp + xp, last: day(), streak: now.last === day() ? now.streak : now.last === day(-1) ? now.streak + 1 : 1 });
 export const progress = {
+  /** from another device: the best of both */
+  add: (b: Partial<Progress>) => { change(merge(now, b)); return now; },
   stage: (id: string, n: number) => change({ stage: { ...now.stage, [id]: n } }),
   gauge: (got: Got, py: boolean) => change({ ...earn(now.gauge ? 10 : 30), revisit: wholeList(got),
     gauge: { date: day(), got, py, before: now.gauge && levelNow(now.gauge.got) } }),
@@ -66,6 +69,9 @@ export const streakNow = (p: Progress) => (p.last === day() || p.last === day(-1
 export const level = (xp: number) => { const n = Math.floor(Math.sqrt(xp / 60)); return { n: n + 1, part: (xp - n * n * 60) / ((n + 1) ** 2 * 60 - n * n * 60), next: (n + 1) ** 2 * 60 }; };
 
 export const draft = {
+  all: () => { const o: Record<string, string> = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith('draft_')) o[k.slice(6)] = localStorage.getItem(k)!; } } catch { /* nothing saved */ } return o; },
+  /** what is being written on this device stays */
+  add: (d: Record<string, string>) => { for (const [k, v] of Object.entries(d)) if (draft.get(k, '') === '') draft.set(k, v); },
   get: (k: string, empty: string) => { try { return localStorage.getItem('draft_' + k) ?? empty; } catch { return empty; } },
   set: (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem('draft_' + k); else localStorage.setItem('draft_' + k, v); } catch { /* not saved */ } },
 };

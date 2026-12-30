@@ -18,6 +18,7 @@ Many people give up at data structures and algorithms. Many more finish a degree
 - **Make it faster**: 12 answers that are right but slow. Find what hurts, choose the tool, see the difference.
 - **The toolbox (STL)**: 25 library tools, when to take them, what they cost, and a training for reaching for the right one. The order is our advice; the "how often" numbers come from counting published solutions.
 - **What the big companies want**: from their own pages, in small words, with links.
+- **Take my progress with me**: everything is saved in the browser. A code or a file carries it to another device. Loading only adds, it never takes anything away.
 - **Pattern training**: a few minutes a day. Which pattern is it, this one or that one, and write the shape from memory. Missed ones come back sooner. The lessons have a *pattern corner* that says which interview questions you can solve now.
 - **IT certificates**: own lessons, hands-on labs and practice exams for CompTIA A+ (220-1201, 220-1202), Network+ (N10-009) and Security+ (SY0-801), built along CompTIA's public lists of topics, checked in December 2026.
 - **Runs C++ in the browser**: on the website, a real C++ compiler (Clang) works inside the page, threads and exceptions included. It is loaded once (44 MB), and your code never leaves your computer. `tools/webcpp` builds it, `CPP_WEB=1` tries it without the compiler of your computer.
