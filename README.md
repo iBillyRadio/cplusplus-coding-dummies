@@ -27,7 +27,7 @@ npm install
 npm run dev
 ```
 
-On Windows you can double-click `START.bat`.
+On Windows you can double-click `START.bat`. To open it like any other program, double-click `MAKE-SHORTCUT.bat` once: it puts **C++ for Dummies** on the desktop and in the Start menu.
 
 Without a compiler (or as a hosted web page) the lessons still work and check the text of your code. The interview gym needs the compiler to run its tests.
 
