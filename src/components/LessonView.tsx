@@ -10,7 +10,7 @@ import { accepts } from '../utils/validation';
 import { draft, progress, useProgress } from '../utils/progress';
 import { compiler, run } from '../utils/run';
 import { sameSaid } from '../utils/harness';
-import { Btn, Card, Code, Head, Quiz, Speak, StepPlayer, Tick } from './ui';
+import { Btn, Card, Code, Head, Loading, Quiz, Speak, StepPlayer, Tick } from './ui';
 
 const Editor = lazy(() => import('./Editor'));
 
@@ -104,7 +104,8 @@ const Write = ({ lesson, next }: { lesson: Lesson; next?: string }) => {
       </div>}
       {out && <Card className="p-4!"><p className="mb-2 text-sm text-zinc-400">What Robo says</p><pre className={`max-h-60 overflow-auto whitespace-pre-wrap font-mono text-sm ${out.bad ? 'text-red-300' : 'text-green-300'}`}>{out.text}</pre></Card>}
       {tries >= 3 && !say?.ok && answer && <Card><p className="mb-2">Three tries! Here is one way. Read it, then type it yourself. Your fingers learn too.</p><Code>{answer}</Code></Card>}
-      {cc === null && <p className="text-sm text-zinc-300">No C++ compiler here, so only the text is checked. With <code>npm run dev</code> and a compiler on your computer, the code really runs.</p>}
+      <Loading />
+      {cc === null && <p className="text-sm text-zinc-300">This browser is too old to run C++, so only the text is checked. Update it, and the code really runs. Or: with <code>npm run dev</code> and a compiler on your computer, the code really runs.</p>}
     </div>
     <div className="flex flex-col gap-3">
       <div className="h-[55vh]"><Suspense fallback={<p>Loading...</p>}><Editor code={code} onChange={edit} onRun={() => void go(true)} /></Suspense></div>

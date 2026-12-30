@@ -10,6 +10,7 @@ Many people give up at data structures and algorithms. Many more finish a degree
 - **Moving pictures** for the hard ideas: sorting, recursion, pointers, linked lists, hash tables, trees, heaps, graphs and more. Go step by step, forward and back.
 - **"You already know half of this"**: every lesson says what it is built from, and **How it all connects** shows the whole map.
 - **Interview gym**: 30 problems in 14 patterns. Each one goes *spot the pattern → plan → pseudocode → fill the gaps → alone*. Solved problems come back after 1, 3, 7, 14 and 30 days.
+- **Runs C++ in the browser**: on the website, a real C++ compiler (Clang) works inside the page, threads and exceptions included. It is loaded once (44 MB), and your code never leaves your computer. `tools/webcpp` builds it, `CPP_WEB=1` tries it without the compiler of your computer.
 - **Where am I?**: an optional test for people who took a break or come from Python. It climbs from beginner to expert, sorts every topic into solid, rusty or new, tells you your level, and makes a list of what to look at again.
 - **Pseudocode**: how to get from an example to a plan in normal words, and from the plan to C++, line by line.
 - **Spot the pattern**: read a question, say which tool fits. No code. This is the part school does not train.
@@ -30,7 +31,7 @@ npm run dev
 
 On Windows you can double-click `START.bat`. To open it like any other program, double-click `MAKE-SHORTCUT.bat` once: it puts **C++ for Dummies** on the desktop and in the Start menu.
 
-Without a compiler (or as a hosted web page) the lessons still work and check the text of your code. The interview gym needs the compiler to run its tests.
+Without a compiler on your computer, the app uses the one inside the page (see above). Only very old browsers can not do that: there the lessons check the text of your code.
 
 Your code is compiled and run on your own computer, as a normal program with a time limit but without a sandbox. Only run code you trust. Only the app itself, on the same computer, may use the runner.
 

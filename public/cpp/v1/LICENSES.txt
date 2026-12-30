@@ -1,0 +1,5 @@
+The C++ compiler in this folder is made of open source software:
+- Clang and LLD (LLVM project): Apache License 2.0 with LLVM Exceptions, https://llvm.org/LICENSE.txt
+- Packed for the web by YoWASP (@yowasp/clang): ISC, https://github.com/YoWASP/clang
+- C++ library (libc++, libc++abi, libunwind) and compiler-rt: Apache License 2.0 with LLVM Exceptions
+- C library (wasi-libc, from wasi-sdk 33): Apache License 2.0 with LLVM Exceptions, Apache License 2.0 and MIT, https://github.com/WebAssembly/wasi-libc

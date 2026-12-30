@@ -1,7 +1,8 @@
 import type { Problem } from '../data/practice';
+import { webRun, webWorks } from './webcpp';
 import { program, readTests, sameText, type TestResult } from './harness';
 
-interface RunResult { ok: boolean; stage: 'compile' | 'run' | 'none'; out: string; error: string; ms: number }
+export interface RunResult { ok: boolean; stage: 'compile' | 'run' | 'none'; out: string; error: string; ms: number }
 
 const post = async (body: object) => {
   const r = await fetch('/api/run', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-cpp-dummies': '1' }, body: JSON.stringify(body) });
@@ -9,11 +10,12 @@ const post = async (body: object) => {
   return r.json();
 };
 
-/** the C++ compiler of this computer, or null (for example on a hosted web page) */
+/** the C++ compiler of this computer, else the one inside the web page, or null (an old browser) */
+export const WEB = 'the compiler in this page';
 let asked: Promise<string | null> | undefined;
-export const compiler = () => (asked ??= post({ ping: true }).then(r => r.tool as string | null, () => null));
+export const compiler = () => (asked ??= post({ ping: true }).then(r => r.tool as string | null, () => null).then(t => t ?? (webWorks() ? WEB : null)));
 
-export const run = (code: string, stdin = ''): Promise<RunResult> =>
+export const run = async (code: string, stdin = ''): Promise<RunResult> => await compiler() === WEB ? webRun(code, stdin) :
   post({ code, stdin }).catch(() => ({ ok: false, stage: 'none', out: '', error: 'The C++ runner does not answer. Is "npm run dev" still running?', ms: 0 }));
 
 export interface Verdict { tests: TestResult[]; error: string; all: boolean }

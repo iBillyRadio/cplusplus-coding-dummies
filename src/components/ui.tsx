@@ -1,6 +1,15 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { visuals, type Tone } from '../data/visuals';
+import { loading } from '../utils/webcpp';
+
+/** only on the web page: the compiler comes once, then it stays in the browser */
+export const Loading = () => {
+  const s = useSyncExternalStore(loading.on, loading.get);
+  if (s.share === null) return null;
+  return <div role="status" className="rounded-xl border border-orange-500 bg-black p-3"><p className="mb-2">{s.share < 1 ? 'Getting the C++ compiler (44 MB). Only this first time, then your browser keeps it.' : 'Waking up the compiler...'}</p>
+    <div className="h-2 rounded bg-zinc-800"><div className="h-2 rounded bg-orange-500" style={{ width: `${Math.round(s.share * 100)}%` }} /></div></div>;
+};
 
 export const Card = ({ children, className = '' }: { children: ReactNode; className?: string }) =>
   <section className={`min-w-0 rounded-2xl border border-zinc-600 bg-black p-5 shadow-xl ${className}`}>{children}</section>;

@@ -4,7 +4,7 @@ import { patterns, problems, spots, type Problem } from '../data/practice';
 import { names } from '../data/courses';
 import { day, draft, progress, useProgress } from '../utils/progress';
 import { compiler, judge, type Verdict } from '../utils/run';
-import { Btn, Card, Code, Head, StepPlayer } from './ui';
+import { Btn, Card, Code, Head, Loading, StepPlayer } from './ui';
 
 import { indent, plain, pseudo } from '../data/pseudo';
 import { limits } from '../data/testpage';
@@ -112,7 +112,8 @@ const Solve = ({ p, start, name, onAll, real }: { p: Problem; start: string; nam
     <div className="h-[52vh]"><Suspense fallback={<p>Loading...</p>}><Editor code={code} onChange={edit} onRun={() => void go(real)} /></Suspense></div>
     <div className="flex flex-wrap gap-2">{real && <Btn plain onClick={() => void go(true)} disabled={busy || !cc}><Play size={18} />{busy ? 'Working...' : 'Run'}</Btn>}<Btn onClick={() => void go()} disabled={busy || !cc}>{real ? <><Check size={18} />Submit</> : <><Play size={18} />{busy ? 'Working...' : 'Run all tests'}</>}</Btn><Btn plain onClick={() => { if (code === start || confirm('Start again? What you typed goes away.')) { edit(start); setV(null); } }}><RotateCcw size={18} />Start again</Btn>
       {name === 'alone' && <Btn plain onClick={() => { if (code === start || confirm('This replaces what you typed. Okay?')) edit(noted(p)); }}><ListOrdered size={18} />Put in the pseudocode as comments</Btn>}</div>
-    {cc === null && <p className="rounded-xl border border-orange-500 bg-black p-3">There is no C++ compiler here, so the tests can not run. On your own computer: install Visual Studio with C++, or g++, and start the app with <code>npm run dev</code>.</p>}
+    <Loading />
+    {cc === null && <p className="rounded-xl border border-orange-500 bg-black p-3">This browser is too old to run C++, so the tests can not run. Update it (Chrome, Edge, Firefox or Safari). Or on your own computer: install Visual Studio with C++, or g++, and start the app with <code>npm run dev</code>.</p>}
     {v && (real ? <Real v={v} sample={sample} /> : <Results v={v} />)}
   </div>;
 };
