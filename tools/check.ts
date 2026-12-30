@@ -26,7 +26,7 @@ ids.forEach((id, i) => {
 });
 problems.forEach(p => must(patterns.some(x => x.id === p.pattern), `${p.id}: unknown pattern`));
 patterns.forEach(p => { must(problems.some(x => x.pattern === p.id), `${p.id}: no problem`); p.lessons.forEach(l => must(ids.includes(l), `${p.id}: unknown lesson ${l}`)); });
-spots.forEach(s => must(patterns.some(p => p.id === s[1]), `spot "${s[0]}": unknown pattern`));
+spots.forEach(s => must(patterns.some(p => p.id === s.pattern) && s.q.split(s.clue).length === 2, `spot "${s.q}": unknown pattern or clue`));
 
 const jobs: (() => Promise<void>)[] = [];
 if (only !== 'gym') for (const l of lessons) for (const s of l.stages) {

@@ -4,7 +4,7 @@ import { patterns, problems, spots, type Problem } from '../data/practice';
 import { names } from '../data/courses';
 import { day, draft, progress, useProgress } from '../utils/progress';
 import { compiler, judge, type Verdict } from '../utils/run';
-import { Btn, Card, Code, Head, Quiz, StepPlayer } from './ui';
+import { Btn, Card, Code, Head, StepPlayer } from './ui';
 
 const Editor = lazy(() => import('./Editor'));
 const shuffle = <T,>(a: readonly T[]): T[] => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -12,7 +12,20 @@ const pat = (id: string) => patterns.find(p => p.id === id)!;
 // these two often work together, so it would not be fair to make you choose
 const TWINS = [['graph', 'tree'], ['heap', 'hash']];
 /** the right pattern between three others, always in the same mixed order for this render */
-const choices = (right: string) => { const a = shuffle([right, ...shuffle(patterns.filter(p => p.id !== right && p.id !== 'stdin' && !TWINS.some(t => t.includes(right) && t.includes(p.id)))).slice(0, 3).map(p => p.id)]); return { a: a.map(x => pat(x).name), right: a.indexOf(right) }; };
+const choices = (right: string) => { const a = shuffle([right, ...shuffle(patterns.filter(p => p.id !== right && p.id !== 'stdin' && !TWINS.some(t => t.includes(right) && t.includes(p.id)))).slice(0, 3).map(p => p.id)]); return a; };
+
+/** choose a pattern: every choice says what it does, and a wrong one says why it does not fit */
+const Choose = ({ ids, right, why, onRight }: { ids: string[]; right: string; why: string; onRight: () => void }) => {
+  const [tried, setTried] = useState<string[]>([]);
+  const last = tried.at(-1), won = last === right;
+  return <div>
+    <div className="grid gap-2">{ids.map(id => { const t = pat(id), was = tried.includes(id);
+      return <button key={id} disabled={won || was} onClick={() => { setTried([...tried, id]); if (id === right) onRight(); }}
+        className={`rounded-xl border px-4 py-3 text-left ${was ? (id === right ? 'border-green-500 bg-green-950' : 'border-red-500 bg-red-950') : 'border-zinc-600 bg-zinc-900 enabled:hover:bg-zinc-800'}`}><b className="block text-lg">{t.name.split(':')[0]}</b><span className="text-zinc-300">{t.job}</span></button>; })}</div>
+    <div aria-live="polite" className="mt-3 text-lg">{last && (won ? <p><b className="text-green-300">Yes!</b> {why}</p>
+      : <p><b className="text-red-300">Not this one.</b> You take {pat(last).name.split(':')[0]} when the question says things like: {pat(last).clues}. Is that in this question?</p>)}</div>
+  </div>;
+};
 
 export const Gym = () => {
   const p = useProgress(), due = problems.filter(x => p.gym[x.id] && p.gym[x.id].due <= day());
@@ -107,7 +120,7 @@ export const ProblemView = ({ p }: { p: Problem }) => {
       <div>
         {step === 0 && <Card><Head>Which pattern do you smell?</Head>
           {p.pattern === 'stdin' ? <><p className="mb-3 text-lg">{pat('stdin').kid}</p><Btn onClick={() => show(1)}>To the plan<ArrowRight size={18} /></Btn></>
-            : <><Quiz q="Do not think about code yet. Which words in the question give it away?" {...c} why={`Clue words: ${pat(p.pattern).clues}.`} onRight={() => { if (!spotted) progress.spot(); setSpotted(true); }} />{spotted && <Btn onClick={() => show(1)}>To the plan<ArrowRight size={18} /></Btn>}</>}</Card>}
+            : <><p className="mb-3 text-lg">Do not think about code yet. Which one could help here?</p><Choose ids={c} right={p.pattern} why={`Clue words: ${pat(p.pattern).clues}.`} onRight={() => { if (!spotted) progress.spot(); setSpotted(true); }} />{spotted && <Btn onClick={() => show(1)}>To the plan<ArrowRight size={18} /></Btn>}</>}</Card>}
         {step === 1 && <Card><Plan p={p} n={plan} /><div className="mt-4">{plan < 5 ? <Btn onClick={() => setPlan(plan + 1)}>And then?<ArrowRight size={18} /></Btn> : <Btn onClick={() => show(2)}>Fill the gaps<ArrowRight size={18} /></Btn>}</div></Card>}
         {step === 2 && <Solve key="gaps" name="gaps" p={p} start={p.gaps} onAll={() => setWon(true)} />}
         {step === 3 && <Solve key="alone" name="alone" p={p} start={p.start} onAll={() => { setWon(true); progress.solved(p.id, p.level === 'Easy' ? 60 : 100); draft.set(`gym_${p.id}_alone`, null); }} />}
@@ -121,11 +134,28 @@ const Plan = ({ p, n }: { p: Problem; n: number }) => <ol className="mt-2 space-
 export const Spot = () => {
   const [list, setList] = useState(() => shuffle(spots));
   const [i, setI] = useState(0), [ok, setOk] = useState(false), [missed, setMissed] = useState(0);
-  const s = list[i], c = useMemo(() => s && choices(s[1]), [s]);
+  const s = list[i], c = useMemo(() => (s ? choices(s.pattern) : []), [s]);
+  const on = (n: number) => { setOk(false); setI(n); document.querySelector('main')?.scrollTo(0, 0); };
+  const again = () => { setList([...list, s]); setMissed(missed + 1); setOk(true); };
+  const [before, after] = s ? s.q.split(s.clue) : [];
   return <div className="mx-auto max-w-3xl">
-    <h1 className="text-3xl font-extrabold">Spot the pattern</h1><p className="my-4 text-lg text-zinc-200">No code. Only read, and say which tool you would take. Ten minutes a day of this helps more than one hard problem.</p>
-    {s ? <Card><p className="mb-2 text-sm text-zinc-400">{i + 1} of {list.length}</p><Quiz key={i} q={s[0]} {...c} why={s[2]} onRight={() => { progress.spot(); setOk(true); }} />{ok ? <Btn onClick={() => { setOk(false); setI(i + 1); }}>Next<ArrowRight size={18} /></Btn> : <Btn plain onClick={() => { setList([...list, s]); setMissed(missed + 1); setI(i + 1); }}>I do not know. Ask me again later</Btn>}</Card>
-      : <Card><Head>You did all of them!</Head><p className="mb-3">{missed ? `${missed} came back until you had them.` : 'Without skipping one!'}</p><Btn onClick={() => { setList(shuffle(spots)); setI(0); setMissed(0); }}>Once more</Btn></Card>}
+    <h1 className="text-3xl font-extrabold">Spot the pattern</h1>
+    <details className="my-4 text-lg text-zinc-200" open={i === 0}><summary className="cursor-pointer font-bold">New here? What is a pattern?</summary>
+      <p className="mt-2">A pattern is a way to solve a puzzle that works for many puzzles. There are only about 13 of them. Interview questions are the same few puzzles in new clothes.</p>
+      <p className="mt-2">Read the question. Look at the example and solve it with your eyes. Then ask: which of the four would help me do that? You write no code, and a wrong guess costs nothing.</p></details>
+    {s ? <Card>
+      <p className="mb-2 text-sm text-zinc-400">{i + 1} of {list.length}</p>
+      <p className="text-2xl font-bold">{ok ? <>{before}<mark className="rounded bg-orange-700 px-1 text-white">{s.clue}</mark>{after}</> : s.q}</p>
+      <div className="my-4 rounded-xl bg-zinc-900 p-4"><p className="mb-1 text-sm text-orange-300">For example</p><p className="text-lg">{s.example}</p></div>
+      <Choose key={i} ids={c} right={s.pattern} why={s.because} onRight={() => { if (!ok) progress.spot(); setOk(true); }} />
+      {ok ? <div className="mt-4 grid gap-4">
+        <div className="rounded-xl border border-green-600 p-4"><p className="mb-1 font-bold text-green-300">How {pat(s.pattern).name.split(':')[0]} solves it</p><p className="text-lg">{s.how}</p></div>
+        <p className="text-zinc-300">The orange words in the question gave it away. Next time, look for words like: {pat(s.pattern).clues}.</p>
+        <details><summary className="cursor-pointer font-bold text-orange-300">Show me this pattern moving</summary><div className="mt-3"><StepPlayer key={i} id={s.pattern} /></div></details>
+        <div className="flex flex-wrap items-center gap-4"><Btn onClick={() => on(i + 1)}>Next<ArrowRight size={18} /></Btn><a className="text-orange-300 underline" href={'#/gym/pattern/' + s.pattern}>Learn more about it</a></div>
+      </div> : <div className="mt-4"><Btn plain onClick={again}>I do not know. Explain it to me</Btn></div>}
+    </Card>
+      : <Card><Head>You did all of them!</Head><p className="mb-3">{missed ? `You asked for help ${missed} times, and those came back later.` : 'Without asking for help once!'}</p><Btn onClick={() => { setList(shuffle(spots)); setMissed(0); on(0); }}>Once more</Btn></Card>}
   </div>;
 };
 
