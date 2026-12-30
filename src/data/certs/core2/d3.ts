@@ -86,7 +86,7 @@ export const d3: Domain = {
       story: 'If your little brother has chocolate around his mouth, you know what happened, although you did not see it. Phones have such chocolate marks too: suddenly a lot of data is used, advertisements pop up everywhere, the battery gets hot. We learn to read these marks.',
       parts: [
         { h: 'Security concerns: how the door gets opened', rows: [
-          ['Application source/unofficial application stores', 'Apps from other places than the official store have not been checked there. Android calls it installing unknown apps, people say sideloading. In 2026 Google began to ask for verified developers for this too.'],
+          ['Application source/unofficial application stores', 'Apps from other places than the official store have not been checked there. Android calls it installing unknown apps, people say sideloading. Since September 2026 Google asks for verified developers in the first countries, more follow.'],
           ['Developer mode', 'A hidden menu for programmers. It allows for example USB debugging, access through the cable. Normal users should turn it off, companies often block it.'],
           ['Root access/jailbreak', 'The owner breaks the lock of the system to get full rights. Root on Android, jailbreak on iPhone. After that the protection between the apps is gone. Companies block such phones.'],
           ['Unauthorized/malicious application', 'An app that is not allowed or does harm, for example stealing messages.'],

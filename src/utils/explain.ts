@@ -56,6 +56,8 @@ export const explain = (error: string, code: string): Explained | null => {
   if (/=\s*'[^']{2,}'|\(\s*'[^']{2,}'|<<\s*'[^']{2,}'/.test(lines[L - 1])) return say("'...' is only for ONE letter.", 'A text needs "..." with two lines.', 'lesson-2');
   if (/=>|=</.test(here) && /if|while|for/.test(here)) return say('The signs are the wrong way round.', 'It is >= and <=. The = always comes last.', 'lesson-3');
 
+  if (/function definition is not allowed here/.test(first)) return say('There is a function inside a function.', 'Put it outside, above main. Or is a } missing before it?', 'lesson-6');
+  if (/type specifier/.test(first) && /^\s*\w+\s*\([^)]*\)\s*\{/.test(here)) return say('A function must say what it gives back.', 'Put the type in front: int, bool, string ... or void if it gives back nothing.', 'lesson-6');
   if ((x = m(/C2065: '(\w+)'|C3861: '(\w+)'|undeclared identifier '(\w+)'|'(\w+)' was not declared|unknown type name '(\w+)'|C2061: .*identifier '(\w+)'/))) {
     const w = x.slice(1).find(Boolean)!, k = KNOWN[w], n = k ? null : near(w, code), made = new RegExp(`\\b(?:int|auto|double|bool|string|char|size_t|long|vector<.*?>)[\\s*&]+(?:\\w+\\s*=[^;]*,\\s*)*${w}\\b`);
     const where = tidy.findIndex(l => made.test(l));
@@ -69,7 +71,7 @@ export const explain = (error: string, code: string): Explained | null => {
   }
   if (/C2228|member reference type '.*\*' is a pointer|did you mean to use '->'|C2039.*\*/.test(all) && /\.\w+/.test(here)) return say('This is a pointer (a note with an address), not the thing itself.', 'With a pointer you write -> and not a dot, like node->next', 'lesson-pointers');
   if (/C2819|C2232|is not a pointer; did you mean to use '\.'|base operand of '->'/.test(all)) return say('This is the thing itself, not a pointer.', 'Here you write a dot and not ->', 'lesson-pointers');
-  if (/C2181|expected expression[\s\S]*else|'else' without a previous 'if'|C2059: syntax error: 'else'/.test(all) && tidy.some(l => /\belse\b/.test(l))) {
+  if ((/expected expression/.test(first) && /\belse\b/.test(here) || /C2181|'else' without a previous 'if'|C2059: syntax error: 'else'/.test(all)) && tidy.some(l => /\belse\b/.test(l))) {
     const e = tidy.findIndex((l, i) => i >= L - 3 && /\belse\b/.test(l)), semi = lastWith(tidy.slice(0, e + 1), /\bif\s*\(.*\)\s*;/);
     return semi >= 0 ? say('There is a ; right after the if ( ). So the if is already over.', 'Take that ; away.', 'lesson-3', semi + 1) : say('This else has no if that it belongs to.', 'Right before else must be the } of an if. If more than one line belongs to the if, put { } around them.', 'lesson-3', e + 1);
   }

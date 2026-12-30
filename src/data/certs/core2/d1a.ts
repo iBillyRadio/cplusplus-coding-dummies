@@ -26,7 +26,7 @@ export const lessons: CertLesson[] = [
         ['APFS (Apple File System)', 'The normal one for Macs, iPhones and iPads. Built for SSDs, with encryption and snapshots (a quick photo of how everything was).'],
       ] },
       { h: 'Nothing gets care forever', rows: [
-        ['End-of-life (EOL)', 'The maker stops caring: no more security updates. New holes stay open, so the system becomes dangerous. Windows 10 reached this on October 14, 2025. Only machines enrolled in Extended Security Updates still get fixes, private PCs until October 12, 2027.'],
+        ['End-of-life (EOL)', 'The maker stops caring: no more security updates. New holes stay open, so the system becomes dangerous. Windows 10 reached this on October 14, 2025. Only PCs enrolled in Extended Security Updates (private ones until October 12, 2027) and special long-term versions for companies (LTSC) still get fixes.'],
         ['Update limitations', 'New versions often refuse old hardware. Windows 11 wants a TPM 2.0 chip, macOS drops older Macs, and a phone gets updates only for a number of years promised by its maker.'],
       ] },
       { h: 'Compatibility: do they understand each other?', t: 'A program is made for one system. A Windows `.exe` does not simply run on a Mac or on Linux, you need another version, a web version or a virtual machine.\n\nDisks have the same problem. A Mac can read an NTFS drive but not write to it without extra software. Windows does not read APFS on its own. For a stick that travels between both, take exFAT.' },
@@ -190,7 +190,7 @@ export const lessons: CertLesson[] = [
     story: 'Clicking is like pointing at a picture menu in a restaurant. Typing a command is like speaking with the cook: shorter, more exact, and you can order things that are not in any picture. The cook only understands exact words, so we learn about twenty of them.',
     parts: [
       { h: 'Moving around', t: 'Open Command Prompt or Terminal. For changes to the system choose "Run as administrator". Windows does not care about big or small letters.', rows: [
-        ['cd', 'Change directory, go into a folder: `cd Documents`. `cd ..` goes one up, `cd \\` to the top of the drive.'],
+        ['cd', 'Change directory, go into a folder: `cd Documents`. `cd ..` goes one up, `cd \\` to the top of the drive. To another drive: type its letter, `D:`.'],
         ['dir', 'Shows what is in the folder. `dir /a` shows hidden files too, `dir /s` also looks into subfolders.'],
       ] },
       { h: 'Network', rows: [
@@ -210,7 +210,7 @@ export const lessons: CertLesson[] = [
       { h: 'Files', rows: [
         ['md', 'Make directory, a new folder: `md Photos`.'],
         ['rmdir', 'Removes a folder. It must be empty, or use `/s` to delete everything inside.'],
-        ['robocopy', 'Robust file copy for many files. Goes on after a network break, `/e` copies subfolders too, `/mir` makes the target an exact mirror (and deletes what is not in the source).'],
+        ['robocopy', 'Robust file copy for many files. Tries again after a network break, `/z` continues a half-copied file where it stopped, `/e` copies subfolders too, `/mir` makes the target an exact mirror (and deletes what is not in the source).'],
       ] },
       { h: 'Who and what is this?', rows: [
         ['hostname', 'The name of the computer.'],
@@ -219,7 +219,7 @@ export const lessons: CertLesson[] = [
         ['whoami', 'Which user am I? `/groups` shows my groups.'],
         ['[command name] /?', 'The help for almost every command, for example `robocopy /?`.'],
       ] },
-      { h: 'Caring for the system', t: 'The old `wmic` command, found in many books, was removed from Windows 11 24H2 and later. PowerShell does its work now.', rows: [
+      { h: 'Caring for the system', t: 'The old `wmic` command, found in many books, was removed from the supported versions of Windows 11 in 2026. PowerShell does its work now.', rows: [
         ['gpupdate', 'Fetches Group Policy rules now. `/force` applies all of them again.'],
         ['gpresult', 'Shows which policies really arrived: `gpresult /r`, or `/h report.html` as a page.'],
         ['sfc', 'System File Checker: `sfc /scannow` finds and replaces broken Windows files. If it can not repair them, run `DISM /Online /Cleanup-Image /RestoreHealth` first, then sfc again.'],
@@ -232,11 +232,11 @@ export const lessons: CertLesson[] = [
     qs: [
       { q: 'Windows behaves strangely after a power failure and some system files seem damaged. Which command checks and replaces protected Windows files?', a: ['sfc /scannow', 'chkdsk /f', 'gpupdate /force', 'diskpart clean'], why: 'sfc is made for Windows system files. chkdsk repairs the file system of the drive, not the content of Windows files. diskpart clean would wipe the disk.' },
       { q: 'An administrator changed a Group Policy. Which command makes a PC fetch the new rules right away?', a: ['gpupdate /force', 'gpresult /r', 'net user /add', 'ipconfig /renew'], why: 'gpupdate gets and applies policies. gpresult only shows which ones are applied.' },
-      { q: 'You need to copy 200 GB with all subfolders over an unstable network, and the copy must continue after interruptions. Which command is BEST?', a: ['robocopy', 'net use', 'md', 'pathping'], why: 'robocopy retries and can resume. net use only connects the drive letter, it copies nothing.' },
-      { q: 'A PC should be able to reach a web server by its IP address, but not by its name. Which command tests this problem directly?', a: ['nslookup', 'tracert', 'netstat', 'hostname'], why: 'Names are a DNS matter, and nslookup asks DNS. tracert shows the route, netstat your open connections.' },
+      { q: 'You need to copy 200 GB with all subfolders over an unstable network, and the copy must continue after interruptions. Which command is BEST?', a: ['robocopy', 'net use', 'md', 'pathping'], why: 'robocopy retries and with /z it resumes a half-copied file. net use only connects the drive letter, it copies nothing.' },
+      { q: 'A PC reaches a web server by its IP address, but not by its name. Which command tests this problem directly?', a: ['nslookup', 'tracert', 'netstat', 'hostname'], why: 'Names are a DNS matter, and nslookup asks DNS. tracert shows the route, netstat your open connections.' },
       { q: 'Which command shows the ports a PC is listening on together with the process ID?', a: ['netstat -ano', 'ipconfig /all', 'ping -t', 'nslookup'], why: 'a = all, n = numbers, o = owning process ID. ipconfig shows addresses, not ports.' },
       { q: 'A technician reads this output. What does it tell?', pre: 'C:\\> ipconfig\n\nEthernet adapter Ethernet:\n   IPv4 Address. . . . . : 169.254.31.7\n   Subnet Mask . . . . . : 255.255.0.0\n   Default Gateway . . . :', a: ['The PC got no address from DHCP', 'The PC has a wrong DNS server', 'The PC has a normal private address', 'The PC is connected through a VPN'], why: 'Addresses starting with 169.254 are given by Windows to itself when no DHCP server answers. A normal private one would start with 10, 172.16 to 172.31 or 192.168.' },
-      { q: 'A drive has clicking sounds and unreadable files. Which command looks for bad sectors and tries to save readable data?', a: ['chkdsk /r', 'format /q', 'sfc /scannow', 'rmdir /s'], why: '/r finds bad sectors and recovers readable data. Back up first if you can. format and rmdir would delete data.' },
+      { q: 'Some files on a hard disk can not be read any more. Which command looks for bad sectors and tries to save readable data?', a: ['chkdsk /r', 'format /q', 'sfc /scannow', 'rmdir /s'], why: '/r finds bad sectors and recovers readable data. Back up first if you can. format and rmdir would delete data.' },
       { q: 'Which command connects the letter Z: with a shared folder on a server?', a: ['net use Z: \\\\server\\files', 'net user Z: \\\\server\\files', 'cd Z: \\\\server\\files', 'md Z: \\\\server\\files'], why: 'net use is for shares, net user is for accounts. One letter makes the difference. cd changes folders, md makes them.' },
     ],
   },

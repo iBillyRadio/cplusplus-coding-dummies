@@ -245,7 +245,7 @@ export const d5: Domain = {
           ['Reference sources', 'Known models to compare with, see next box.'],
         ] },
         { h: 'Three models of attacks', rows: [
-          ['MITRE ATT&CK', 'A big free table of what real attackers do. Tactic = the goal (WHY), technique = the way (HOW), for example T1566 Phishing. Since version 19 (April 2026) the enterprise table has 15 tactics, because "Defense Evasion" was split into "Stealth" and "Defense Impairment". Older books still show 14.'],
+          ['MITRE ATT&CK', 'A big free table of what real attackers do. Tactic = the goal (WHY), technique = the way (HOW), for example T1566 Phishing. Since version 19 (April 2026) the enterprise table has 15 tactics, because "Defense Evasion" was split into "Stealth" and "Defense Impairment". Version 20 (October 2026) still has 15. Older books still show 14.'],
           ['Cyber Kill Chain', 'Seven steps in a row, by Lockheed Martin: 1. Reconnaissance, 2. Weaponization, 3. Delivery, 4. Exploitation, 5. Installation, 6. Command and control, 7. Actions on objectives. Break one link, and the attack stops.'],
           ['Diamond Model of Intrusion Analysis', 'Four corners for each attack event: Adversary (who), Capability (with which tools), Infrastructure (over which servers and addresses), Victim (against whom). The corners are connected: if you know one, you can look for the next. A bad address leads to other victims, these lead to the tools, and so to the attacker.'],
         ] },

@@ -11,6 +11,7 @@
     "test": "tsx tools/check.ts",
     "test:certs": "tsx tools/checkCerts.ts",
     "test:trace": "tsx tools/checkTrace.ts 0 1",
+    "test:bugs": "tsx tools/checkBugs.ts",
     "test:coach": "tsx tools/checkCoach.ts"
   },
   "dependencies": {

@@ -6,14 +6,14 @@ interface Again { box: number; due: string }   // the more often you solve it, t
 export interface GaugeResult { date: string; got: Got; py: boolean; before?: number }
 export interface ExamResult { exam: string; date: string; n: number; right: number; by: Record<number, [right: number, of: number]> }
 export interface Certs { done: string[]; labs: string[]; miss: string[]; exams: ExamResult[] }
-export interface Progress { certs: Certs; revisit: string[]; gauge?: GaugeResult; done: string[]; stage: Record<string, number>; quiz: string[]; xp: number; streak: number; last: string; gym: Record<string, Again> }
+export interface Progress { certs: Certs; bugs: string[]; pats: Record<string, Again>; revisit: string[]; gauge?: GaugeResult; done: string[]; stage: Record<string, number>; quiz: string[]; xp: number; streak: number; last: string; gym: Record<string, Again> }
 
 const KEY = 'cpp-dummies';
 export const day = (plus = 0) => { const d = new Date(); d.setDate(d.getDate() + plus); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const WAIT = [1, 3, 7, 14, 30];
 
 const load = (): Progress => {
-  const fresh: Progress = { certs: { done: [], labs: [], miss: [], exams: [] }, revisit: [], done: [], stage: {}, quiz: [], xp: 0, streak: 0, last: '', gym: {} };
+  const fresh: Progress = { certs: { done: [], labs: [], miss: [], exams: [] }, bugs: [], pats: {}, revisit: [], done: [], stage: {}, quiz: [], xp: 0, streak: 0, last: '', gym: {} };
   try {
     const saved = localStorage.getItem(KEY);
     if (saved) return { ...fresh, ...JSON.parse(saved) };
@@ -45,6 +45,9 @@ export const progress = {
   finish: (id: string) => { const { [id]: _, ...stage } = now.stage; void _; change({ ...(now.done.includes(id) ? earn(5) : { ...earn(50), done: [...now.done, id] }), stage, revisit: now.revisit.filter(x => x !== id) }); },
   quiz: (id: string) => { if (!now.quiz.includes(id)) change({ ...earn(10), quiz: [...now.quiz, id] }); },
   spot: () => change(earn(5)),
+  bug: (id: string) => { if (!now.bugs.includes(id)) change({ ...earn(20), bugs: [...now.bugs, id] }); },
+  /** a pattern you know comes back later, one you missed comes back today */
+  pattern: (id: string, right: boolean) => { const box = right ? Math.min((now.pats[id]?.box ?? -1) + 1, WAIT.length - 1) : 0; change({ ...(right ? earn(5) : {}), pats: { ...now.pats, [id]: { box, due: right ? day(WAIT[box]) : day() } } }); },
   certLesson: (id: string) => { const c = now.certs; change(c.done.includes(id) ? earn(5) : { ...earn(30), certs: { ...c, done: [...c.done, id] } }); },
   certLab: (id: string) => { const c = now.certs; change(c.labs.includes(id) ? earn(5) : { ...earn(20), certs: { ...c, labs: [...c.labs, id] } }); },
   /** a wrong answer goes on the list, a right one takes it off */

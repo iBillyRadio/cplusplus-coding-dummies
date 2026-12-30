@@ -136,7 +136,7 @@ export const lessons: CertLesson[] = [
         ['Backups', 'Time Machine with an external drive.'],
         ['Antivirus', 'macOS has its own protection called XProtect. Companies often add another product. Macs can catch malware too.'],
         ['Updates/patches', 'System Settings, General, Software Update.'],
-        ['Rapid Security Response (RSR)', 'Small urgent security repairs between the big updates. The exam uses this name. Since version 26.1 Apple calls these small repairs Background Security Improvements.'],
+        ['Rapid Security Response (RSR)', 'Small urgent security repairs between the big updates. The exam uses this name. Since version 26.1 Apple delivers such small repairs as Background Security Improvements.'],
       ] },
       { h: 'System Preferences', t: 'The control room of the Mac. Since macOS 13 it is called System Settings, the exam uses the old name.', rows: [
         ['Displays', 'Resolution, arrangement of several monitors, Night Shift.'],
@@ -174,7 +174,7 @@ export const lessons: CertLesson[] = [
       { q: 'A user downloaded a program for the Mac as a .dmg file. What is it?', a: ['A disk image that is opened like a drive', 'A backup made by the Time Machine tool', 'A settings file for the Library folder', 'A script that runs in the Terminal app'], why: 'A .dmg is mounted like a stick, then the app is usually dragged into Applications. A .pkg would be an installer with steps.' },
       { q: 'A user deleted an important document yesterday on a Mac with an external backup drive. Which tool brings it back?', a: ['Time Machine', 'Disk Utility', 'Mission Control', 'Finder gestures'], why: 'Time Machine keeps hourly and daily copies. Disk Utility repairs and formats drives, it has no old versions of files.' },
       { q: 'An external drive makes errors on a Mac. Which tool can check and repair it?', a: ['Disk Utility', 'Keychain', 'Force Quit', 'App Store'], why: 'First Aid in Disk Utility checks and repairs drives. Keychain is for passwords.' },
-      { q: 'What does a Rapid Security Response deliver on an Apple device?', a: ['Small security fixes between big updates', 'A new major version of the system each year', 'A remote session with an Apple technician', 'A list of apps with too many permissions'], why: 'It closes urgent holes quickly without waiting for the next big update. Newer versions call it Background Security Improvements.' },
+      { q: 'What does a Rapid Security Response deliver on an Apple device?', a: ['Small security fixes between big updates', 'A new major version of the system each year', 'A remote session with an Apple technician', 'A list of apps with too many permissions'], why: 'It closes urgent holes quickly without waiting for the next big update. From version 26.1 on, Background Security Improvements do this job.' },
       { q: 'On a company Mac, an employee can not sign in to iCloud with a private account. Other functions work. What is the MOST likely reason?', a: ['A restriction set by the company', 'A damaged Finder installation', 'A missing .pkg from the App Store', 'A full trash on the start drive'], why: 'Companies manage Macs with MDM and can block private accounts and iCloud. A damaged Finder would show quite other problems.' },
       { q: 'A user has many windows open on a Mac and wants to see all of them at once. Which feature helps?', a: ['Mission Control', 'Time Machine', 'Accessibility', 'Disk Utility'], why: 'Mission Control spreads out all windows and desktops. The others are for backup, assistance and drives.' },
     ],

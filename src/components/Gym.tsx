@@ -122,7 +122,7 @@ const Solve = ({ p, start, name, onAll, real }: { p: Problem; start: string; nam
     {v && real && <Real v={v} sample={sample} />}
     {v && real && !v.all && !help && <div><Btn plain disabled={asking} onClick={() => void coach(v)}><Lightbulb size={18} />{asking ? 'Looking at your code...' : 'Help me find it (a real test will not)'}</Btn></div>}
     {asking && !real && <p role="status" className="text-lg text-zinc-200">Looking at what your code did...</p>}
-    {help && <CoachCard key={help.code + help.a.title} a={help.a} code={help.code} error={v?.error} word={v && verdict(v) !== 'Compile Error' && !v.error ? verdict(v) : undefined} onLine={setLine} />}
+    {help && <CoachCard key={help.code + help.a.title} a={help.a} code={help.code} word={v && verdict(v) !== 'Compile Error' && !v.error ? verdict(v) : undefined} onLine={setLine} />}
     {v && !real && (help && !v.tests.length ? null : <Results v={help ? { ...v, error: '' } : v} />)}
   </div>;
 };

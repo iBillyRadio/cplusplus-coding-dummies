@@ -93,7 +93,7 @@ export const d3: Domain = {
           ['Zero Trust network access (ZTNA)', 'Gives access to one single inside app instead of the whole network. Often replaces the VPN.'],
           ['Often also firewall as a service', 'Firewall rules from the cloud.'],
         ] },
-        { h: 'SSE or SASE?', t: 'SASE = SSE plus the network part (SD-WAN, which steers the lines between offices). SSE is only the security half.' },
+        { h: 'SSE or SASE?', t: 'SASE (Secure Access Service Edge) = SSE plus the network part (SD-WAN, which steers the lines between offices). SSE is only the security half.' },
         { h: 'Identities for people and machines', rows: [
           ['Group Managed Service Accounts (gMSAs)', 'Accounts in Active Directory for services, not for people. Windows makes a long random password by itself and changes it, by default every 30 days. Nobody knows it, nobody types it. Several servers can use the same one. Only named servers may fetch the password. The name ends with `$`.'],
           ['Least privilege access accounts', 'Admins have two accounts: a normal one for mail and surfing, a strong one only for admin work.'],

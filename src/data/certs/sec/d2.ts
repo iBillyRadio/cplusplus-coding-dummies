@@ -111,7 +111,7 @@ export const d2: Domain = {
           ['Session hijacking', 'Someone steals the session token or cookie of the AI chat. Then they read the whole history and can use the connected tools as you.'],
         ] },
         { h: 'Problems with data', rows: [
-          ['Data loss', 'Staff paste secrets into a public chatbot, or the AI shows someone data they should not see. Fix: clear rules, a company version with a contract, DLP, and the AI may only read what the asking user may read.'],
+          ['Data loss', 'Staff paste secrets into a public chatbot, or the AI shows someone data they should not see. Fix: clear rules, a company version with a contract, DLP (data loss prevention, a program that stops secret data on its way out), and the AI may only read what the asking user may read.'],
           ['Privacy', 'Names, health data or faces were used for training, or stay stored for a long time. Ask: where does it go, how long is it kept, is it used for training?'],
         ] },
         { h: 'Problems with the answers', rows: [

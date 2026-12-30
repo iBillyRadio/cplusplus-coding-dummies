@@ -8,6 +8,8 @@ import { PseudoView } from './components/Pseudo';
 import { TestPageView } from './components/TestPage';
 import { GaugeView } from './components/Gauge';
 import { MapView } from './components/MapView';
+import { DebugView } from './components/Debug';
+import { PatternDrill } from './components/Patterns';
 import { ErrorsView } from './components/Errors';
 import { CertsView } from './components/certs/Certs';
 
@@ -25,6 +27,8 @@ const screen = (here: string) => {
   if (page === 'testpage') return <TestPageView />;
   if (page === 'where') return <GaugeView />;
   if (page === 'certs') return <CertsView a={id} b={more} c={last} />;
+  if (page === 'debug') return <DebugView id={id} />;
+  if (page === 'drill') return <PatternDrill />;
   if (page === 'errors') return <ErrorsView key={id} id={id} />;
   if (page === 'spot') return <Spot />;
   if (page === 'test') return <Interview />;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, SkipForward } from 'lucide-react';
 import { names } from '../data/courses';
-import { KINDS, wordFor, type ErrorWord } from '../data/errors';
+import { errorWords, KINDS, wordFor, type ErrorWord } from '../data/errors';
 import type { Advice } from '../utils/coach';
 import type { Step } from '../utils/trace';
 import { Btn, Card, Code, Head, Quiz } from './ui';
@@ -41,8 +41,8 @@ export const Watch = ({ code, steps, focus, onLine }: { code: string; steps: Ste
 };
 
 /** what went wrong, why, a question that leads to the repair. Never the finished code. */
-export const CoachCard = ({ a, code, error, word, onLine }: { a: Advice; code: string; error?: string; word?: string; onLine?: (line: number) => void }) => {
-  const [hint, setHint] = useState(false), real = a.raw || error || '', e = wordFor(word ?? '') ?? wordFor(real), line = a.line ? code.split('\n')[a.line - 1] : undefined;
+export const CoachCard = ({ a, code, word, onLine }: { a: Advice; code: string; word?: string; onLine?: (line: number) => void }) => {
+  const [hint, setHint] = useState(false), real = a.raw ?? '', e = real ? wordFor(real) : errorWords.find(x => x.id === a.word) ?? wordFor(word ?? ''), line = a.line ? code.split('\n')[a.line - 1] : undefined;
   return <Card className="border-orange-500!"><div role="status"><p className="mb-1 flex items-center gap-2 text-sm text-orange-300"><Lightbulb size={16} />{a.sure ? 'This is what happened' : 'Let us find it together'}</p>
     <h3 className="mb-2 text-xl font-bold">{a.title}</h3>{a.text && <p className="text-lg">{a.text}</p>}</div>
     {line !== undefined && <pre className="mt-3 overflow-x-auto rounded-lg border border-orange-700 bg-zinc-950 p-2 font-mono text-sm"><span className="mr-3 text-zinc-500">line {a.line}</span>{line.trim() || '(empty line)'}</pre>}
@@ -51,6 +51,7 @@ export const CoachCard = ({ a, code, error, word, onLine }: { a: Advice; code: s
       {a.mistake ? <div className="rounded-xl border border-zinc-600 p-4"><Head>One question for you</Head><Quiz key={a.mistake.ask.q} q={a.mistake.ask.q} {...mixed(a.mistake.ask.a, a.mistake.ask.q)} why={a.mistake.ask.why + ' Now change it in your code.'} /></div>
         : a.todo && (hint || !a.sure || !!a.raw ? <p className="text-lg"><b className="text-orange-300">Now you: </b>{a.todo}</p> : <div><Btn plain onClick={() => setHint(true)}>Give me a small push</Btn></div>)}
       {real && <div><p className="mb-1 text-sm text-zinc-400">The real message. You will meet these words at work:</p><pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-red-800 bg-red-950 p-2 font-mono text-xs">{real}</pre></div>}
+      {!real && e && <p>Programmers call this: <b className="text-orange-200">{e.name}</b>. Outside of this page it can look like this:<span className="mt-1 block overflow-x-auto rounded-lg border border-red-800 bg-red-950 p-2 font-mono text-xs">{e.real[0]}</span></p>}
       {e && <Meaning key={e.id} e={e} />}
       {!!a.steps?.length && <details open={!a.mistake} className="rounded-xl border border-zinc-600 p-3"><summary className="cursor-pointer font-bold">Watch your own code run</summary><div className="mt-3"><Watch key={a.title + a.steps.length} code={code} steps={a.steps} focus={a.focus ?? 0} onLine={onLine} /></div></details>}
       {a.lesson && names[a.lesson] && <a className="inline-flex items-center gap-2 text-orange-300 underline" href={'#/learn/' + a.lesson}>Look at this piece again: {names[a.lesson]}<ArrowRight size={16} /></a>}

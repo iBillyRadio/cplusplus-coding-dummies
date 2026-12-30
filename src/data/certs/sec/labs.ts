@@ -10,7 +10,7 @@ export const labs: Lab[] = [
       'grep -ci "failed" /var/log/auth.log': '1874',
       'grep -i "accepted" /var/log/auth.log': 'Mar  3 09:02:11 web1 sshd[5120]: Accepted publickey for maria from 192.0.2.15 port 51810 ssh2\nMar  4 03:24:52 web1 sshd[7710]: Accepted password for backup from 203.0.113.9 port 50150 ssh2',
       'grep backup /etc/passwd': 'backup:x:34:34:backup:/var/backups:/bin/bash',
-      'sudo ss -tnp': 'State  Local Address:Port   Peer Address:Port\nESTAB  192.0.2.80:22        192.0.2.15:52002   users:(("sshd",pid=8120))',
+      'sudo ss -tnp': 'State  Recv-Q  Send-Q  Local Address:Port  Peer Address:Port  Process\nESTAB  0       0       192.0.2.80:22       192.0.2.15:52002   users:(("sshd",pid=8120))',
       'crontab -l': 'no crontab for analyst',
     },
     ask: {
@@ -44,7 +44,7 @@ export const labs: Lab[] = [
       'hostname': 'LT-0417',
       'get-hotfix | select -last 1': 'Source   Description      HotFixID   InstalledBy          InstalledOn\nLT-0417  Security Update  KB5099999  NT AUTHORITY\\SYSTEM  12/09/2026',
       'tasklist /svc /fi "imagename eq svchost.exe"': 'Image Name        PID   Services\nsvchost.exe       1040  DcomLaunch, PlugPlay\nsvchost.exe       1188  RpcSs',
-      'netstat -ano | findstr established': '  TCP    192.0.2.61:50412    192.0.2.10:445        ESTABLISHED     4\n  TCP    192.0.2.61:50977    198.51.100.44:8443    ESTABLISHED     6620',
+      'netstat -ano | findstr /i established': '  TCP    192.0.2.61:50412    192.0.2.10:445        ESTABLISHED     4\n  TCP    192.0.2.61:50977    198.51.100.44:8443    ESTABLISHED     6620',
       'tasklist /fi "pid eq 6620"': 'Image Name        PID    Session Name    Mem Usage\npowershell.exe    6620   Console         212,480 K',
       'get-ciminstance win32_startupcommand | select name,command': 'name             command\n----             -------\nSecurityHealth   C:\\Windows\\System32\\SecurityHealthSystray.exe\nUpdateCheck      powershell.exe -WindowStyle Hidden -File C:\\Users\\lee\\AppData\\Local\\Temp\\u.ps1',
     },

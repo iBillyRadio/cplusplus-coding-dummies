@@ -64,7 +64,7 @@ export const d4a: CertLesson[] = [
         ['Sender Policy Framework (SPF)', 'A TXT entry in DNS that lists which servers may send mail for this domain. Example: `v=spf1 include:mail.example.net -all`.'],
         ['DomainKeys Identified Mail (DKIM)', 'The sending server signs each mail with a private key. The public key is in DNS. Shows that the mail was not changed.'],
         ['Domain-based Message Authentication, Reporting, and Conformance (DMARC)', 'Says what to do if a mail fails: `p=none` (only watch), `p=quarantine` (spam folder) or `p=reject` (throw away). It passes if SPF or DKIM is fine AND the domain fits the visible From address. It also sends reports.'],
-        ['Brand Indicators for Message Identification (BIMI)', 'Shows the checked logo of the company next to the mail. It needs DMARC at quarantine or reject first. The logo is a special SVG file, and services like Gmail also want a certificate for it. BIMI blocks nothing itself, it rewards good DMARC and helps people to recognize the brand.'],
+        ['Brand Indicators for Message Identification (BIMI)', 'Shows the checked logo of the company next to the mail. It needs DMARC at quarantine or reject first, for all mails and not only for a part. The logo is a special SVG file, and Gmail also wants a certificate for it: a VMC (for a registered trademark) or a CMC (for a logo in use for at least a year). BIMI blocks nothing itself, it rewards good DMARC and helps people to recognize the brand.'],
       ] },
       { h: 'Operating systems security', rows: [
         ['Group Policy', 'Rules for all Windows computers in the domain from one place: password rules, USB off, screen lock. `gpupdate /force` loads them now, `gpresult /r` shows which ones work.'],
@@ -110,7 +110,7 @@ export const d4a: CertLesson[] = [
         ['Purge', 'Stronger: built-in secure erase or destroying the key (crypto erase). Even a laboratory should find nothing.'],
         ['Destroy', 'Shred, melt, burn. The device can never be used again.'],
       ], t: 'These three words come from NIST SP 800-88. Degaussing (a strong magnet) works for hard disks and tapes, but NOT for SSDs, because they do not store with magnetism. Just deleting or quick formatting is never enough.\n\nIf another firm does it, ask for a certificate of destruction with the serial numbers.' },
-      { h: 'End of life', t: 'End of life (EOL) means the maker stops selling it. End of support (EOS) means there are no more security updates. From that day on, a new hole stays open for ever. So plan the replacement before that date.' },
+      { h: 'End of life', t: 'End of life (EOL) means the maker stops selling and developing it. End of support (EOS) means there are no more security updates. Many makers use "end of life" for both, so always look for the date of the last security update. From that day on, a new hole stays open for ever. So plan the replacement before that date.' },
     ],
     trick: 'Plan, Buy, Tag, Track, Trash: PBTTT. Magnets are for magnetic disks. An SSD laughs at a magnet.',
     job: 'An employee leaves. You check the list: laptop, phone, badge, security key. Everything comes back, the laptop is erased, and the list is updated the same day.',

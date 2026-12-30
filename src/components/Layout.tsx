@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { CheckCircle, Circle, Compass, RotateCcw, Dumbbell, Eye, Flame, ListOrdered, Award, CircleHelp, Map as MapIcon, ScanSearch, Menu, Terminal, Timer, X } from 'lucide-react';
+import { CheckCircle, Circle, Compass, RotateCcw, Dumbbell, Eye, Flame, ListOrdered, Repeat, Award, Bug, CircleHelp, Map as MapIcon, ScanSearch, Menu, Terminal, Timer, X } from 'lucide-react';
 import { courses, names } from '../data/courses';
 import { CertNav } from './certs/CertNav';
 import { NavLink as Link } from './ui';
@@ -25,8 +25,10 @@ export const Layout = ({ here, children }: { here: string; children: ReactNode }
         <Link to="/where" here={here}><Compass size={16} />Where am I?</Link>
         <Link to="/pseudo" here={here}><ListOrdered size={16} />Pseudocode</Link>
         <Link to="/gym" here={here}><Dumbbell size={16} />Interview gym{due > 0 && <span className="ml-auto rounded bg-orange-600 px-2 text-xs">{due} today</span>}</Link>
+        <Link to="/drill" here={here}><Repeat size={16} />Pattern training</Link>
         <Link to="/spot" here={here}><Eye size={16} />Spot the pattern</Link>
         <Link to="/testpage" here={here}><ScanSearch size={16} />How to read the test page</Link>
+        <Link to="/debug" here={here}><Bug size={16} />Debugging gym</Link>
         <Link to="/errors" here={here}><CircleHelp size={16} />What does this error mean?</Link>
         <Link to="/test" here={here}><Timer size={16} />Practice interview</Link>
         {courses.map(c => { const n = c.lessons.filter(l => p.done.includes(l)).length;

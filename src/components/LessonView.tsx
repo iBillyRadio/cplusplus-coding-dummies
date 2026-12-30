@@ -4,6 +4,9 @@ import type { Lesson } from '../data/lessons';
 import { courses, names } from '../data/courses';
 import { kid } from '../data/kid';
 import { patterns } from '../data/practice';
+import { bugs } from '../data/bugs';
+import { corners } from '../data/patterns';
+import { CornerCard } from './Patterns';
 import { HERE } from '../data/stage';
 import { visuals } from '../data/visuals';
 import { accepts } from '../utils/validation';
@@ -50,6 +53,8 @@ const Learn = ({ lesson, onCode }: { lesson: Lesson; onCode: () => void }) => {
     <Card><Head>Big words, small meaning</Head><dl className="grid gap-2 sm:grid-cols-2">{k.words.map(([w, m]) => <div key={w}><dt className="inline font-mono font-bold">{w}</dt><dd className="inline text-zinc-300"> = {m}</dd></div>)}</dl></Card>
     <Card><Head>How it looks in C++</Head><Code>{lesson.intro.exampleCode}</Code></Card>
     {k.stuck && <Card className="border-orange-500!"><Head>This is where many people give up</Head><p className="mb-2 text-lg">"{k.stuck[0]}"</p><p className="text-lg text-zinc-200">{k.stuck[1]}</p></Card>}
+    {(corners[lesson.id] ?? []).map(c => <CornerCard key={c.q} c={c} />)}
+    {bugs.filter(b => b.lesson === lesson.id).length > 0 && <Card><Head>Break it on purpose</Head><p className="mb-3 text-lg">Everybody gets errors. Meet the ones of this lesson now, on purpose, then they can not scare you later.</p><div className="flex flex-wrap gap-2">{bugs.filter(b => b.lesson === lesson.id).map(b => <a key={b.id} href={'#/debug/' + b.id} className="rounded-lg bg-zinc-800 px-3 py-2 font-bold hover:bg-zinc-700">{p.bugs.includes(b.id) && <Check size={16} className="mr-1 inline text-green-400" />}{b.title}</a>)}</div></Card>}
     <Card><Head>Quick question</Head><Quiz {...k.quiz} onRight={() => progress.quiz(lesson.id)} /></Card>
     <Card><details><summary className="cursor-pointer font-bold">The grown-up words, for tests and interviews</summary><p className="mt-3 text-zinc-300">{lesson.intro.story}</p><p className="mt-3 text-zinc-300"><Tick>{lesson.intro.efficiencyTip ?? ''}</Tick></p></details></Card>
     {(opens.length > 0 || inGym.length > 0) && <Card><Head>What this opens for you</Head><p className="flex flex-wrap gap-2">
@@ -107,7 +112,7 @@ const Write = ({ lesson, next }: { lesson: Lesson; next?: string }) => {
         {say.ok && <div className="mt-3"><Btn onClick={on}>{n + 1 < lesson.stages.length ? 'Next step' : 'Finish'}<ArrowRight size={18} /></Btn></div>}
       </div>}
       {asking && <p role="status" className="text-lg text-zinc-200">Looking at what your code did...</p>}
-      {help && !say?.ok && <CoachCard key={help.code + help.a.title} a={help.a} code={help.code} error={out?.bad ? out.text : undefined} onLine={setLine} />}
+      {help && !say?.ok && <CoachCard key={help.code + help.a.title} a={help.a} code={help.code} onLine={setLine} />}
       {out && !help?.a.raw && <Card className="p-4!"><p className="mb-2 text-sm text-zinc-400">What Robo says</p><pre className={`max-h-60 overflow-auto whitespace-pre-wrap font-mono text-sm ${out.bad ? 'text-red-300' : 'text-green-300'}`}>{out.text}</pre></Card>}
       {tries >= 3 && !say?.ok && answer && <Card><p className="mb-2">Three tries! Here is one way. Read it, then type it yourself. Your fingers learn too.</p><Code>{answer}</Code></Card>}
       <Loading />

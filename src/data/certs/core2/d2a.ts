@@ -44,7 +44,7 @@ export const lessons: CertLesson[] = [
         ['Identity access management (IAM)', 'Everything around accounts: create, give rights, check, delete.'],
         ['Directory services', 'The big address book of all users, PCs and groups, like Active Directory or Microsoft Entra ID.'],
       ] },
-      { h: 'The second proof', t: 'From strong to weak: a hardware key or passkey, then an app, then SMS, voice call and email.', rows: [
+      { h: 'The second proof', t: 'From strong to weak: a hardware key or passkey (a secret key kept in your device that replaces the password), then an app, then SMS, voice call and email.', rows: [
         ['Hardware token', 'A thing in your hand: a USB key you touch, or a small display with changing numbers. Keys with FIDO2 can not be fooled by a fake website.'],
         ['Authenticator application', 'An app on the phone that shows a code or asks you to approve. Never approve something you did not start.'],
         ['Time-based one-time password (TOTP)', 'A code made from a secret and the clock, usually new every 30 seconds. The phone needs the right time, but no network.'],
@@ -102,11 +102,11 @@ export const lessons: CertLesson[] = [
         ['Share permissions', 'Read, Change, Full Control. Count only when you come over the network.'],
         ['Both together', 'Over the network the STRICTER one wins. Share = Full, NTFS = Read: you can only read. Within one kind, the rights of your groups add up, but a Deny normally beats an Allow.'],
         ['File and folder attributes', 'Small marks: R read-only, H hidden, S system, A archive (has changed since the last backup). The command is `attrib`.'],
-        ['Inheritance', 'A folder passes its permissions to everything inside. You can switch it off for one folder. A copied file takes over the rights of the new folder. A file moved on the same drive keeps the rights set directly on it.'],
+        ['Inheritance', 'A folder passes its permissions to everything inside. You can switch it off for one folder. A copied file takes over the rights of the new folder. A file moved on the same drive keeps its old rights.'],
       ] },
       { h: 'Acting as administrator', rows: [
         ['Run as administrator vs. standard user', 'Right click, "Run as administrator" gives one program full rights. Without it, it runs with normal rights, even if you are an administrator.'],
-        ['User Account Control (UAC)', 'The question on the dark screen before something changes the system. Administrators click Yes, standard users need an admin password. If it pops up without a reason: No. Newer Windows 11 can go further with Administrator protection, where the admin rights are lent for each task after Windows Hello.'],
+        ['User Account Control (UAC)', 'The question on the dark screen before something changes the system. Administrators click Yes, standard users need an admin password. If it pops up without a reason: No. Newer Windows 11 can go further with Administrator protection (off by default): the admin rights are lent for one task only, after you prove who you are with Windows Hello.'],
       ] },
       { h: 'Encryption', rows: [
         ['BitLocker', 'Encrypts a whole drive, works with the TPM. Pro and higher. After changes at the board or UEFI it asks for the 48-digit recovery key, so store that key.'],
@@ -157,7 +157,7 @@ export const lessons: CertLesson[] = [
         ['Multifactor', 'A second proof in addition to the password, also possible with RADIUS for VPN and Wi-Fi.'],
       ] },
     ],
-    trick: 'RADIUS = Remote users, UDP. TACACS+ = Technicians on network gear, TCP. Kerberos = Kinema ticket, shows the time. TKIP = Trash, AES = Always.',
+    trick: 'RADIUS = Remote users, UDP. TACACS+ = Technicians on network gear, TCP. Kerberos = a cinema ticket with a time on it. TKIP = Trash, AES = Always.',
     job: 'A small firm shares one Wi-Fi password with 40 people, and every month somebody leaves. You set up WPA3-Enterprise with RADIUS, and everybody uses an own account.',
     trap: 'WPA2 with TKIP is not the same as WPA2 with AES. And if Kerberos sign-ins fail on one PC, look at the clock.',
     needs: ['core1/2.2', 'core1/2.6', 'core2/2.1'],

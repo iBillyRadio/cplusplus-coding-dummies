@@ -27,7 +27,7 @@ export const lessons: CertLesson[] = [
         ['Splash screens', 'The message at the sign-in: "Only for authorized users, use is monitored." So nobody can say they did not know.'],
       ] },
       { h: 'Regulated data: data with its own laws', rows: [
-        ['Credit card payment information', 'The rules are called PCI DSS, current version 4.0.1. The three-digit code on the card must not be stored after the payment.'],
+        ['Credit card payment information', 'The rules are called PCI DSS, current version 4.0.1. The security code on the card (three or four digits) must not be stored after the payment.'],
         ['Personal government-issued information', 'ID card, passport, driver\'s license, social security number.'],
         ['PII', 'Everything that points to one person: name with address, birth date, email. In Europe the GDPR protects it.'],
         ['Healthcare data', 'Illnesses, treatments, bills. In the USA the law is called HIPAA.'],
