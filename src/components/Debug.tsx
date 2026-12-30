@@ -6,7 +6,10 @@ import { errorWords, wordFor } from '../data/errors';
 import { explain } from '../utils/explain';
 import { draft, progress, useProgress } from '../utils/progress';
 import { run, type RunResult } from '../utils/run';
+import { wroteAnswer } from '../utils/ways';
+import { normalizeCode } from '../utils/validation';
 import { Meaning } from './Coach';
+import { OwnWay } from './OwnWay';
 import { Btn, Card, Head, Loading, Quiz } from './ui';
 
 const Editor = lazy(() => import('./Editor'));
@@ -31,7 +34,7 @@ const One = ({ b }: { b: Bug }) => {
       <Card><p className="text-lg">{b.goal}</p><p className="mt-2 text-zinc-300">But it is broken. {r ? '' : 'Do not repair anything yet. Run it first and look what happens.'}</p></Card>
       {r && <Card className={won ? 'border-green-500!' : 'border-red-700!'}><Head>{won ? 'Repaired!' : r.r.stage === 'compile' ? 'It can not even start' : r.r.error ? 'It starts, and then it breaks' : 'It runs, but it says the wrong thing'}</Head>
         {r.r.error && <pre className="mb-3 overflow-x-auto whitespace-pre-wrap rounded-lg border border-red-800 bg-red-950 p-2 font-mono text-xs">{r.r.error.slice(0, 900)}</pre>}{(r.r.stage === 'run') && <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-lg bg-zinc-900 p-3 font-mono text-sm">Robo says: {r.r.out.slice(0, 200) || '(nothing)'}{'\n'}right is:  {b.prints}</pre>}
-        {won && <><p className="my-3 text-lg">You read it, you found it, you repaired it. That is debugging.</p><div className="flex flex-wrap gap-2">{next ? <Btn onClick={() => { location.hash = '/debug/' + next.id; }}>Next: {next.title}<ArrowRight size={18} /></Btn> : <Btn onClick={() => { location.hash = '/debug'; }}>All done!</Btn>}</div></>}</Card>}
+        {won && <><p className="my-3 text-lg">You read it, you found it, you repaired it. That is debugging.</p>{r && normalizeCode(r.code) !== normalizeCode(b.fixed) && <details className="mb-3" open={wroteAnswer(r.code, b.code, b.prints, b.fixed)}><summary className="cursor-pointer font-bold text-orange-300">You repaired it your own way. It counts! See ours</summary><OwnWay note={wroteAnswer(r.code, b.code, b.prints, b.fixed) ? 'You wrote the answer down yourself. It says the right thing today. But the program does not find it by itself any more, so the bug is only hidden.' : undefined} wanted={b.ask.why} code={b.fixed} why="Look at both. Which one would still be right if the numbers change?" /></details>}<div className="flex flex-wrap gap-2">{next ? <Btn onClick={() => { location.hash = '/debug/' + next.id; }}>Next: {next.title}<ArrowRight size={18} /></Btn> : <Btn onClick={() => { location.hash = '/debug'; }}>All done!</Btn>}</div></>}</Card>}
       {r && !won && <Card><Head>First read, then repair</Head><Quiz q={b.ask.q} a={mixed} right={at} why={b.ask.why + ' Now repair it.'} onRight={() => setRead(true)} /></Card>}
       {r && (read || won) && <Meaning e={own || won ? word : wordFor(r.r.error) ?? word} open={!won} />}
       {r && !won && !own && e && <Card><Head>What Robo stumbles over now</Head><p className="text-lg">Line {e.line}: {e.what}</p><p className="mt-1 text-zinc-300">{e.todo}</p></Card>}

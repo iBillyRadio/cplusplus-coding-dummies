@@ -6,6 +6,7 @@ import { day, draft, progress, useProgress } from '../utils/progress';
 import { compiler, judge, type Verdict } from '../utils/run';
 import { coachProblem, type Advice } from '../utils/coach';
 import { CoachCard } from './Coach';
+import { OwnWay } from './OwnWay';
 import { Btn, Card, Code, Head, Loading, StepPlayer } from './ui';
 
 import { indent, plain, pseudo } from '../data/pseudo';
@@ -153,7 +154,7 @@ export const ProblemView = ({ p, alone }: { p: Problem; alone?: boolean }) => {
       {saved && <span className="flex items-center gap-1 text-green-300"><Check size={18} />Solved. It comes back on {saved.due}.</span>}</div>
     <div className="grid gap-5 lg:grid-cols-2">
       <div className="grid content-start gap-4"><Ask p={p} />
-        {step >= 3 && won && <Card className="border-green-500!"><Head>{step === 4 ? 'Solved, all by yourself!' : 'All tests are green!'}</Head><p className="mb-3">Say it out loud, like in an interview: it costs {p.cost}. Why?</p>
+        {step >= 3 && won && <Card className="border-green-500!"><Head>{step === 4 ? 'Solved, all by yourself!' : 'All tests are green!'}</Head><p className="mb-3">Say it out loud, like in an interview: it costs {p.cost}. Why?</p>{step === 4 && <Usual p={p} />}
           {step === 3 ? <Btn onClick={() => show(4)}>Now alone<ArrowRight size={18} /></Btn> : <Btn onClick={() => { location.hash = nextOne ? '/gym/' + nextOne.id : '/test'; }}>Next problem<ArrowRight size={18} /></Btn>}</Card>}
         {step >= 2 && <Card><details><summary className="cursor-pointer font-bold">Look at the plan again</summary><Plan p={p} n={5} /></details></Card>}
         {step >= 3 && <Card><details open={step === 3}><summary className="mb-2 cursor-pointer font-bold">The pseudocode</summary><Plain lines={pseudo[p.id]} /></details></Card>}
@@ -172,6 +173,9 @@ export const ProblemView = ({ p, alone }: { p: Problem; alone?: boolean }) => {
     </div>
   </div>;
 };
+/** any way that passes the tests counts. This is the one the problem wanted to train */
+const Usual = ({ p }: { p: Problem }) => <details className="mb-3"><summary className="cursor-pointer font-bold text-orange-300">Did you do it another way? It counts! Compare it with the usual way</summary>
+  <OwnWay wanted={<>{pat(p.pattern).name}. {p.plan[3]}</>} code={p.answer} why={`It costs ${p.cost}. What does yours cost? If both cost the same, both are great answers. In an interview, say both ways out loud: that shows more than one right answer.`} /></details>;
 const Plan = ({ p, n }: { p: Problem; n: number }) => <ol className="mt-2 space-y-3">{['By hand', 'The slow way', 'What hurts', 'The trick'].slice(0, n).map((t, i) => <li key={t} className="text-lg"><b className="text-orange-300">{t}.</b> {p.plan[i]}</li>)}
   {n >= 5 && <li className="text-lg"><b className="text-orange-300">Careful.</b> {p.traps}</li>}</ol>;
 
@@ -220,7 +224,7 @@ export const Interview = () => {
   return <div className="mx-auto max-w-6xl">
     <div className="mb-4 flex items-center gap-4"><h1 className="text-3xl font-extrabold">Practice interview</h1><span role="timer" className={`font-mono text-2xl ${left < 300 ? 'text-orange-300' : ''}`}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span></div>
     <div className="grid gap-5 lg:grid-cols-2"><div className="grid content-start gap-4"><Ask p={p} hide={!won && !seen} />
-      {won || seen ? <Card><Head>{won ? `Solved in ${Math.max(1, MIN - Math.floor(left / 60))} minutes!` : 'Next time!'}</Head><p>The pattern was: <a className="text-orange-300 underline" href={'#/gym/pattern/' + p.pattern}>{pat(p.pattern).name}</a>. It costs {p.cost}.</p><Plan p={p} n={5} /><div className="mt-3"><Plain lines={pseudo[p.id]} /></div>{seen && <div className="mt-3"><Code>{p.answer}</Code></div>}<div className="mt-4"><Btn onClick={start}>Another one</Btn></div></Card>
+      {won || seen ? <Card><Head>{won ? `Solved in ${Math.max(1, MIN - Math.floor(left / 60))} minutes!` : 'Next time!'}</Head><p>The pattern was: <a className="text-orange-300 underline" href={'#/gym/pattern/' + p.pattern}>{pat(p.pattern).name}</a>. It costs {p.cost}.</p><Plan p={p} n={5} /><div className="mt-3"><Plain lines={pseudo[p.id]} /></div>{won && <Usual p={p} />}{seen && <div className="mt-3"><Code>{p.answer}</Code></div>}<div className="mt-4"><Btn onClick={start}>Another one</Btn></div></Card>
         : <Card><details><summary className="cursor-pointer font-bold">I am stuck. A small push?</summary><p className="mt-2">What hurts in the slow way: {p.plan[2]}</p></details><div className="mt-3"><Btn plain onClick={() => setSeen(true)}>Stop and show me</Btn></div></Card>}</div>
       <Solve key={p.id} name="test" real p={p} start={p.start} onAll={() => { if (!won && !seen) progress.solved(p.id, 100); setWon(true); }} /></div>
   </div>;

@@ -9,12 +9,12 @@ import { corners } from '../data/patterns';
 import { CornerCard } from './Patterns';
 import { HERE } from '../data/stage';
 import { visuals } from '../data/visuals';
-import { accepts } from '../utils/validation';
+import { judgeWay } from '../utils/ways';
 import { draft, progress, useProgress } from '../utils/progress';
 import { compiler, run } from '../utils/run';
-import { sameSaid } from '../utils/harness';
 import { coachLesson, onlyLuck, type Advice } from '../utils/coach';
 import { CoachCard } from './Coach';
+import { OwnWay } from './OwnWay';
 import { Btn, Card, Code, Head, Loading, Quiz, Speak, StepPlayer, Tick } from './ui';
 
 const Editor = lazy(() => import('./Editor'));
@@ -70,7 +70,7 @@ const Write = ({ lesson, next }: { lesson: Lesson; next?: string }) => {
   const stage = lesson.stages[n], key = `${lesson.id}_${n}`;
   const [code, setCode] = useState(() => draft.get(key, stage.codeTemplate));
   const [tries, setTries] = useState(0);
-  const [say, setSay] = useState<{ ok: boolean; text: string } | null>(null);
+  const [say, setSay] = useState<{ ok: boolean; text: string; own?: { note?: string }; unsure?: boolean } | null>(null);
   const [out, setOut] = useState<{ text: string; bad: boolean } | null>(null);
   const [typed, setTyped] = useState(''), [help, setHelp] = useState<{ a: Advice; code: string } | null>(null), [asking, setAsking] = useState(false), [line, setLine] = useState<number>();
   const [busy, setBusy] = useState(false);
@@ -83,18 +83,17 @@ const Write = ({ lesson, next }: { lesson: Lesson; next?: string }) => {
   const go = async (check: boolean) => {
     if (busy) return;
     setBusy(true); setOut(null); setHelp(null); setLine(undefined);
-    const r = (await compiler()) !== null && /\bmain\s*\(/.test(code) ? await run(code, typed || stage.stdin) : null;
+    const r = (await compiler()) !== null && /\bmain\s*\(/.test(code) ? await run(code, (check && stage.stdin) || typed || stage.stdin) : null;
     setBusy(false);
     if (r) setOut({ text: r.error ? `${r.out}\n${r.error}`.trim() : r.out || '(Robo said nothing)', bad: !!r.error });
     const coach = async () => { if (!r) return; setAsking(true); const a = await coachLesson(lesson.id, n + 1, stage, code, r).catch(() => null); setAsking(false); if (a) { setHelp({ a, code }); setLine(a.line); } };
     if (!check) { if (r && !r.ok) await coach(); return; }
-    // the words can be right and the answer still wrong, for example with one line too many. What it says counts, too
-    const says = !r?.ok || !stage.prints || !!typed || sameSaid(r.out, stage.prints);
-    const written = accepts(code, stage.solution) && says;
-    // another way that says the right thing is fine, too, if something was really written
-    const works = !!r?.ok && !!stage.prints && !stage.strict && code.replace(/\s/g, '') !== stage.codeTemplate.replace(/\s/g, '') && sameSaid(r.out, stage.prints) && !(await onlyLuck(lesson.id, n + 1, code));
     if (stage.prints && r && !r.ok) { setTries(tries + 1); setSay({ ok: false, text: r.stage === 'compile' ? 'Robo can not read this yet.' : 'It starts, but then something goes wrong.' }); return void await coach(); }
-    if (written || works) return setSay({ ok: true, text: written ? 'Yes! That is right.' : 'Yes! Your own way, and it works.' });
+    // solved is solved, whatever way it was. Only luck does not count
+    const way = judgeWay(lesson.id, stage, code, r, !!typed && !stage.stdin, !!r?.ok && await onlyLuck(lesson.id, n + 1, code));
+    if (way.kind === 'lesson') return setSay({ ok: true, text: 'Yes! That is right.' });
+    if (way.kind === 'own') return setSay({ ok: true, text: 'Solved! You did it your own way, and it works, so it counts.', own: way });
+    if (way.kind === 'unsure') { setTries(tries + 1); setSay({ ok: false, unsure: true, text: `Robo says the right words. But he said them before you started, too, so I can not see yet if your way does the job. This step is about: ${k.steps[n]}` }); return void await coach(); }
     setTries(tries + 1);
     setSay({ ok: false, text: tries === 0 ? `Not yet. Think again: ${k.steps[n]}` : `Hint: ${stage.hint}` });
     await coach();
@@ -109,9 +108,10 @@ const Write = ({ lesson, next }: { lesson: Lesson; next?: string }) => {
         <p className="mb-3 text-xl">{k.steps[n]}</p>
         <p className="text-zinc-300"><Tick>{stage.instruction}</Tick></p>
       </Card>
-      {say && <div role="status" className={`rounded-2xl border p-4 ${say.ok ? 'border-green-500 bg-green-950' : 'border-red-500 bg-red-950'}`}>
+      {say && <div role="status" className={`rounded-2xl border p-4 ${say.ok ? 'border-green-500 bg-green-950' : say.unsure ? 'border-orange-500 bg-orange-950' : 'border-red-500 bg-red-950'}`}>
         <p className="text-lg"><Tick>{say.text}</Tick></p>
-        {say.ok && <div className="mt-3"><Btn onClick={on}>{n + 1 < lesson.stages.length ? 'Next step' : 'Finish'}<ArrowRight size={18} /></Btn></div>}
+        {say.own && answer && <OwnWay note={say.own.note} wanted={<Tick>{stage.instruction}</Tick>} code={answer} />}
+        {say.ok && <div className="mt-3 flex flex-wrap gap-2"><Btn onClick={on}>{n + 1 < lesson.stages.length ? 'Next step' : 'Finish'}<ArrowRight size={18} /></Btn>{say.own && <Btn plain onClick={() => setSay(null)}>Try it the lesson's way, too</Btn>}</div>}
       </div>}
       {asking && <p role="status" className="text-lg text-zinc-200">Looking at what your code did...</p>}
       {help && !say?.ok && <CoachCard key={help.code + help.a.title} a={help.a} code={help.code} onLine={setLine} />}
