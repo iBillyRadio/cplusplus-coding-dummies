@@ -219,6 +219,95 @@ for each time
   else
     add it to the list
 return the list`,
+  rooms: `
+~make a list of all starts, and sort it
+~make a list of all ends, and sort it
+busy = 0, best = 0
+for each start, from early to late
+  as long as the earliest end is not later than this start
+    busy - 1, and go on to the next end
+  busy + 1
+  if busy is more than best, best = busy
+return best`,
+  'what-first': `
+for each rule "a before b"
+~  write b in the list of a
+~  b waits for one more
+put every job that waits for nobody in the line
+make an empty list for the answer
+while the line is not empty
+  take the first job out and write it in the answer
+  for each job that comes after it
+    it waits for one less
+    if it waits for nobody now, put it in the line
+if the answer has fewer than n jobs, return an empty list
+return the answer`,
+  'build-days': `
+for each rule "a before b"
+~  write b in the list of a
+~  b waits for one more
+put every job that waits for nobody in the line
+days = 0, done = 0
+while the line is not empty
+  days + 1
+  today = how many are in the line right now
+  do this today times
+    take the first job out, done + 1
+    for each job that comes after it
+      it waits for one less
+      if it waits for nobody now, put it in the line
+if done is less than n, return -1
+return days`,
+  'friend-groups': `
+to find the boss of x:
+  while x is not its own boss
+    x now listens to the boss of its boss
+    go up to that one
+  return x
+every child is its own boss, groups = n
+for each friendship
+  find the boss of the one and the boss of the other
+  if they are not the same
+    one boss now listens to the other, groups - 1
+return groups`,
+  'extra-road': `
+to find the boss of x:
+  while x is not its own boss
+    x now listens to the boss of its boss
+    go up to that one
+  return x
+every town is its own boss
+for each road
+  find the boss of the one town and the boss of the other
+  if they are the same, return this road
+  one boss now listens to the other
+return an empty list`,
+  'word-starts': `
+make a tree of letters with only the root
+for each word
+  stand at the root
+  for each letter of the word
+    if there is no way for this letter, build one
+    go there and add 1 to its counter
+for each start
+  stand at the root again
+  follow its letters down, one by one
+  if the way ended early, write down 0
+  else write down the counter of the place where I stand
+return all I wrote down`,
+  'short-names': `
+make a tree of letters with only the root
+for each nickname
+  walk down from the root, and build ways that are missing
+  put a flag where the nickname ends
+for each word
+  stand at the root
+  for each letter of the word
+    if there is no way for this letter, stop
+    go there
+    if there is a flag, cut the word off here and stop
+  write the word in the answer
+return the answer`,
   'hr-sum': `
 read n
 sum = 0

@@ -17,7 +17,7 @@ const Editor = lazy(() => import('./Editor'));
 const shuffle = <T,>(a: readonly T[]): T[] => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const pat = (id: string) => patterns.find(p => p.id === id)!;
 // these two often work together, so it would not be fair to make you choose
-const TWINS = [['graph', 'tree'], ['heap', 'hash']];
+const TWINS = [['graph', 'tree'], ['heap', 'hash'], ['graph', 'union'], ['graph', 'topo'], ['intervals', 'greedy'], ['trie', 'hash'], ['trie', 'tree'], ['dp', 'greedy']];
 /** the right pattern between three others, always in the same mixed order for this render */
 const choices = (right: string) => { const a = shuffle([right, ...shuffle(patterns.filter(p => p.id !== right && p.id !== 'stdin' && !TWINS.some(t => t.includes(right) && t.includes(p.id)))).slice(0, 3).map(p => p.id)]); return a; };
 

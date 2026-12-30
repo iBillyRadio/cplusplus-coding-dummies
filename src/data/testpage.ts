@@ -30,6 +30,13 @@ export const limits: Record<string, string[]> = {
   coins: ['1 <= coins.length <= 12', '1 <= coins[i] <= 10^9', '0 <= amount <= 10^4'],
   stock: ['1 <= prices.length <= 2 * 10^5', '0 <= prices[i] <= 2 * 10^5'],
   'merge-times': ['1 <= t.length <= 10^4', '0 <= start <= end <= 10^4'],
+  rooms: ['0 <= t.length <= 10^5', '0 <= start < end <= 10^9'],
+  'what-first': ['1 <= n <= 10^5', '0 <= rules.length <= 2 * 10^5', '0 <= a, b < n, and a != b', 'If there is an order, there is only one.'],
+  'build-days': ['1 <= n <= 10^5', '0 <= rules.length <= 2 * 10^5', '0 <= a, b < n, and a != b'],
+  'friend-groups': ['1 <= n <= 10^5', '0 <= friends.length <= 2 * 10^5', '0 <= a, b < n'],
+  'extra-road': ['1 <= n <= 10^5', '0 <= roads.length <= 2 * 10^5', '0 <= a, b < n, and a != b'],
+  'word-starts': ['0 <= words.length <= 5 * 10^4', '1 <= starts.length <= 5 * 10^4', '1 <= length of each string <= 20', 'Only lowercase letters.'],
+  'short-names': ['0 <= nicks.length <= 5 * 10^4', '1 <= words.length <= 5 * 10^4', '1 <= length of each string <= 25', 'Only lowercase letters.'],
   'hr-sum': ['0 <= n <= 10^5', '0 <= each number <= 2 * 10^9'],
   'hr-words': ['0 <= number of words <= 10^5', 'Words are separated by one space.'],
 };

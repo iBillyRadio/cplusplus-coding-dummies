@@ -88,7 +88,9 @@ const Write = ({ lesson, next }: { lesson: Lesson; next?: string }) => {
     if (r) setOut({ text: r.error ? `${r.out}\n${r.error}`.trim() : r.out || '(Robo said nothing)', bad: !!r.error });
     const coach = async () => { if (!r) return; setAsking(true); const a = await coachLesson(lesson.id, n + 1, stage, code, r).catch(() => null); setAsking(false); if (a) { setHelp({ a, code }); setLine(a.line); } };
     if (!check) { if (r && !r.ok) await coach(); return; }
-    const written = accepts(code, stage.solution);
+    // the words can be right and the answer still wrong, for example with one line too many. What it says counts, too
+    const says = !r?.ok || !stage.prints || !!typed || sameSaid(r.out, stage.prints);
+    const written = accepts(code, stage.solution) && says;
     // another way that says the right thing is fine, too, if something was really written
     const works = !!r?.ok && !!stage.prints && !stage.strict && code.replace(/\s/g, '') !== stage.codeTemplate.replace(/\s/g, '') && sameSaid(r.out, stage.prints);
     if (stage.prints && r && !r.ok) { setTries(tries + 1); setSay({ ok: false, text: r.stage === 'compile' ? 'Robo can not read this yet.' : 'It starts, but then something goes wrong.' }); return void await coach(); }

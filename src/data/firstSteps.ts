@@ -147,7 +147,7 @@ const steps: Record<string, (S | Omit<Stage, 'step'>)[]> = {
     ['Make a `queue<int>` called `q`. Push 1, then push 2. Print the one in front.', top('queue') + main, end, 'queue<int> q; q.push(1); q.push(2); cout << q.front();', '1', '`queue<int> q; q.push(1); q.push(2); cout << q.front();`'],
   ],
   'lesson-sets': [
-    ['Make a `set<int>` called `s` and insert 5.', top('set') + main, '  s.insert(5);\n  cout << s.size() << s.count(5);\n' + end, 'set<int> s; s.insert(5);', '11', '`set<int> s;` and then `s.insert(5);`', [r`set<int>s=?\{5\};`]],
+    ['Make a `set<int>` called `s` and insert 5.', top('set') + main, '  cout << s.size();\n  s.insert(5);\n  cout << s.size() << s.count(5);\n' + end, 'set<int> s; s.insert(5);', '111', '`set<int> s;` and then `s.insert(5);`', [r`set<int>s=?\{5\};`]],
     ['If 5 is in `s`, print `Found`.', top('set') + main + '  set<int> s = {3, 5};\n', end, 'if (s.count(5)) cout << "Found";', 'Found', '`if (s.count(5)) cout << "Found";`', [r`if\((s\.count\(5\)(>0|==1|!=0)?|s\.contains\(5\)|s\.find\(5\)!=s\.end\(\))\)\{?cout<<"Found"`]],
     ['Make an `unordered_set<int>` called `fast`.', top('unordered_set') + main, '  fast.insert(4);\n  cout << fast.count(4);\n' + end, 'unordered_set<int> fast;', '1', '`unordered_set<int> fast;`'],
   ],

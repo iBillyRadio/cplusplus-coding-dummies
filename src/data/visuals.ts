@@ -339,6 +339,54 @@ const turnAround = (): Frame[] => {
   ];
 };
 
+const cheapFirst = (): Frame[] => {
+  const v = [1, 2, 4, 7]; let left = 8, n = 0;
+  const f: Frame[] = [{ cap: 'You have 8 coins and want as many toys as possible. Put the prices in order first.', nodes: row(v) }];
+  v.forEach((x, i) => { const fits = x <= left; if (fits) { left -= x; n++; }
+    f.push({ cap: fits ? `The cheapest one left costs ${x}. Take it! Now you have ${left} ${left === 1 ? 'coin' : 'coins'} left.` : `${x} is too much for ${left}. Everything after it costs even more. Stop!`, nodes: row(v, { ...range(0, i, 'good'), [i]: fits ? 'now' : 'look' }, { [i]: fits ? 'take' : 'too much' }) }); });
+  f.push({ cap: `${n} toys. No other choice can give you more, because you never took a dear one when a cheap one was there.`, nodes: row(v, { ...range(0, n, 'good'), ...range(n, v.length, 'off') }) });
+  return f;
+};
+const dressing = (): Frame[] => {
+  const spot: Record<string, [number, number]> = { socks: [100, 75], pants: [100, 205], shoes: [320, 140], 'go out': [540, 140] }, ways = [['socks', 'shoes'], ['pants', 'shoes'], ['shoes', 'go out']];
+  const waits: Record<string, number> = { socks: 0, pants: 0, shoes: 2, 'go out': 1 }, done: string[] = [], line = ['socks', 'pants'], f: Frame[] = [];
+  const pic = (cap: string, now?: string) => f.push({ cap, nodes: Object.entries(spot).map(([id, [x, y]]): Node => ({ id, label: id, x, y, tone: id === now ? 'now' : done.includes(id) ? 'good' : undefined, tag: done.includes(id) ? 'done' : `waits for ${waits[id]}` })), edges: ways.filter(([a]) => !done.includes(a)).map(([a, b]): Edge => [a, b, a === now ? 'now' : undefined]) });
+  pic('An arrow means: this one comes first. Count for each thing how many it waits for.');
+  while (line.length) { const x = line.shift()!; pic(`"${x}" waits for nobody. Do it now.`, x); done.push(x);
+    for (const [a, b] of ways) if (a === x) { waits[b]--; if (!waits[b]) line.push(b); pic(waits[b] ? `Cross out its arrow. "${b}" still waits for ${waits[b]}.` : `Cross out its arrow. Now "${b}" waits for nobody. It goes in the line.`); } }
+  pic('All done! If things waited for each other in a circle, some would never get to 0.');
+  return f;
+};
+const bosses = (): Frame[] => {
+  type Spot = [number, number, string?]; // the last one: whom does this kid listen to?
+  const pic = (cap: string, at: Record<string, Spot>, tones: Record<string, Tone> = {}): Frame => ({ cap, nodes: Object.entries(at).map(([id, [x, y, up]]) => ({ id, label: id, x, y, tone: tones[id], tag: up ? undefined : 'boss' })), edges: Object.entries(at).filter(([, s]) => s[2]).map(([id, s]): Edge => [id, s[2]!, tones[id]]) });
+  const two: Record<string, Spot> = { Ana: [100, 210, 'Ben'], Ben: [240, 80], Cem: [390, 210, 'Dia'], Dia: [540, 80] };
+  const one: Record<string, Spot> = { Ana: [100, 220, 'Ben'], Ben: [240, 140, 'Dia'], Cem: [390, 220, 'Dia'], Dia: [540, 60] };
+  const flat: Record<string, Spot> = { Ana: [100, 220, 'Dia'], Ben: [240, 90, 'Dia'], Cem: [390, 220, 'Dia'], Dia: [540, 60] };
+  return [
+    pic('Four kids. Nobody knows anybody, so everybody is their own boss. 4 groups.', { Ana: [100, 140], Ben: [240, 140], Cem: [390, 140], Dia: [540, 140] }),
+    pic('Ana and Ben become friends. Ana now listens to Ben. 3 groups.', { Ana: [100, 210, 'Ben'], Ben: [240, 80], Cem: [390, 80], Dia: [540, 80] }, { Ana: 'now', Ben: 'now' }),
+    pic('Cem and Dia become friends. Cem listens to Dia. 2 groups.', two, { Cem: 'now', Dia: 'now' }),
+    pic('Are Ana and Cem in one group? Ask up to the top: Ben and Dia. Two bosses, so no.', two, { Ana: 'look', Ben: 'look', Cem: 'look', Dia: 'look' }),
+    pic('Ana and Cem become friends. Only the two BOSSES are tied: Ben listens to Dia. 1 group.', one, { Ben: 'now', Dia: 'now' }),
+    pic('Ana asks up: Ben, then Dia. Next time it should be quicker, so Ana remembers Dia. A shortcut!', flat, { Ana: 'now', Dia: 'now' }),
+    pic('Everybody has the same boss at the top now. Same boss, same group.', flat, { Ana: 'good', Ben: 'good', Cem: 'good', Dia: 'good' }),
+  ];
+};
+const letters = (): Frame[] => {
+  const spot: Record<string, [number, number]> = { '': [320, 35], c: [200, 95], ca: [200, 155], car: [130, 218], cat: [270, 218], d: [440, 95], do: [440, 155] };
+  const count: Record<string, number> = { '': 0 }, f: Frame[] = [];
+  const pic = (cap: string, way = '', tone: Tone = 'now') => f.push({ cap, nodes: Object.keys(count).map((id): Node => ({ id: 'l' + id, label: id.slice(-1) || '*', x: spot[id][0], y: spot[id][1], round: true, tone: id && way.startsWith(id) ? tone : undefined, tag: id ? String(count[id]) : 'root' })), edges: Object.keys(count).filter(Boolean).map((id): Edge => ['l' + id.slice(0, -1), 'l' + id, way.startsWith(id) ? tone : undefined]) });
+  pic('A tree of letters. At the start there is only the root. We put in: car, cat, do.');
+  for (const [w, say] of [['car', 'car walks down: c, a, r. It builds the way and leaves a 1 at each letter.'], ['cat', 'cat goes the SAME way for c and a. They now say 2. Only the t is new.'], ['do', 'do starts with another letter, so it gets its own way.']]) {
+    for (let i = 1; i <= w.length; i++) count[w.slice(0, i)] = (count[w.slice(0, i)] ?? 0) + 1;
+    pic(say, w);
+  }
+  pic('How many words start with "ca"? Go to c...', 'c', 'good'); pic('...and to a. It says 2. Done, after two steps, even with a million words.', 'ca', 'good');
+  pic('And "cow"? c is there, but from c no way goes to o. So nobody: 0.', 'c', 'look');
+  return f;
+};
+
 // ---- expert
 const doorShuts = (): Frame[] => {
   const pic = (cap: string, line: number, door?: Tone, label = ''): Frame => ({ cap, nodes: [...['{', 'Door d;', 'play', '}', 'go on'].map((l, i): Node => ({ id: 'l' + i, label: l, x: 160, y: 40 + i * 48, tone: i === line ? 'now' : undefined })), ...(door ? [{ id: 'd', label, x: 460, y: 130, tone: door, tag: 'the door' }] : [])] });
@@ -398,5 +446,5 @@ export const visuals: Record<string, () => Frame[]> = {
   'lesson-life': life, 'lesson-big-o': bigO, 'lesson-dynarray': grow, 'lesson-linked-list': linked, 'lesson-dlist': doubly, 'lesson-stack-queue': stackQueue, 'lesson-hash': hashing, 'lesson-sets': sets,
   'lesson-merge': mergeSort, 'lesson-trees': depth, 'lesson-bst': bst, 'lesson-heap': heap, 'lesson-huffman': huffman, 'lesson-graphs': graph, 'lesson-bfs-dfs': search, 'lesson-pick': pairHash,
   'lesson-raii': doorShuts, 'lesson-unique': oneOwner, 'lesson-shared': lastOne, 'lesson-danger': hole, 'lesson-threads': race, 'lesson-locks': keys, 'lesson-dijkstra': dijkstra,
-  hash: pairHash, two: twoEnds, window: windowed, prefix, stack: brackets, binary, list: turnAround, tree: depth, graph: search, heap, back: bags, dp: stairs, greedy: glue,
+  hash: pairHash, two: twoEnds, window: windowed, prefix, stack: brackets, binary, list: turnAround, tree: depth, graph: search, heap, back: bags, dp: stairs, greedy: cheapFirst, intervals: glue, topo: dressing, union: bosses, trie: letters,
 };
