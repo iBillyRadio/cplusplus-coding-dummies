@@ -1,5 +1,6 @@
 import { courses, type ModuleType } from './courses';
 import { firstSteps } from './firstSteps';
+import { expertLessons } from './expertLessons';
 import { newLessons } from './newLessons';
 
 export type { ModuleType };
@@ -417,7 +418,7 @@ const firstLessons: Omit<Lesson, 'stages'>[] = [
 /** the order lessons had before they followed the degree: old saved progress was a number in this list */
 export const oldOrder = firstLessons.map(l => l.id);
 
-const all = new Map([...firstLessons.map(l => ({ ...l, stages: firstSteps[l.id] })), ...newLessons].map(l => [l.id, l]));
+const all = new Map([...firstLessons.map(l => ({ ...l, stages: firstSteps[l.id] })), ...newLessons, ...expertLessons].map(l => [l.id, l]));
 
 /** every lesson, in the order of the degree */
 export const lessons: Lesson[] = courses.flatMap(c => c.lessons.map(id => ({ ...all.get(id)!, module: c.id })));

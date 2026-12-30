@@ -62,13 +62,14 @@ export const StepPlayer = ({ id }: { id: string }) => {
   return <div>
     <svg viewBox="0 0 640 270" className="w-full rounded-xl bg-zinc-900" role="img" aria-label={f.cap}>
       <defs>{Object.entries(COLOR).map(([k, c]) => <marker key={k} id={'arrow-' + k} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill={c[1]} /></marker>)}</defs>
-      {f.edges?.map(([a, b, tone]) => {
+      {f.edges?.map(([a, b, tone, label]) => {
         const p = spot.get(a), q = spot.get(b);
         if (!p || !q) return null;
         const d = Math.hypot(q.x - p.x, q.y - p.y) || 1, ux = (q.x - p.x) / d, uy = (q.y - p.y) / d;
         const both = f.edges!.some(e => e[0] === b && e[1] === a), sx = both ? -uy * 7 : 0, sy = both ? ux * 7 : 0;
         const c = COLOR[tone ?? 'none'], out = p.round ? 22 : Math.abs(ux) > 0.6 ? half(p) : 22, back = q.round ? 22 : Math.abs(ux) > 0.6 ? half(q) + 2 : 24;
-        return <line key={a + b} x1={p.x + ux * out + sx} y1={p.y + uy * out + sy} x2={q.x - ux * back + sx} y2={q.y - uy * back + sy} stroke={c[1]} strokeWidth="2.5" markerEnd={p.round ? undefined : `url(#arrow-${tone ?? 'none'})`} />;
+        return <g key={a + b}><line x1={p.x + ux * out + sx} y1={p.y + uy * out + sy} x2={q.x - ux * back + sx} y2={q.y - uy * back + sy} stroke={c[1]} strokeWidth="2.5" markerEnd={p.round ? undefined : `url(#arrow-${tone ?? 'none'})`} />
+          {label && <text x={(p.x + q.x) / 2 - uy * 14} y={(p.y + q.y) / 2 + ux * 14} textAnchor="middle" dominantBaseline="central" fill="#d4d4d8" fontSize="15" fontWeight="700">{label}</text>}</g>;
       })}
       {f.nodes.map(n => { const c = COLOR[n.tone ?? 'none'], w = half(n);
         return <g key={n.id} className="move" style={{ transform: `translate(${n.x}px, ${n.y}px)` }}>

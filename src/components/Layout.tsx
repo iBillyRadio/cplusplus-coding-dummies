@@ -34,7 +34,7 @@ export const Layout = ({ here, children }: { here: string; children: ReactNode }
             {c.lessons.map(l => <Link key={l} to={'/learn/' + l} here={here}>{p.revisit.includes(l) ? <RotateCcw size={15} className="shrink-0 text-orange-400" aria-label="look at it again" /> : p.done.includes(l) ? <CheckCircle size={15} className="shrink-0 text-green-400" aria-label="done" /> : <Circle size={15} className="shrink-0 text-zinc-500" />}{names[l]}</Link>)}
           </details>; })}
       </nav>
-      <p className="mt-6 border-t border-zinc-600 pt-4 text-xs text-zinc-400">Follows the order of the programming classes in Full Sail University's Computer Science associate degree. Not made by or connected to Full Sail.</p>
+      <p className="mt-6 border-t border-zinc-600 pt-4 text-xs text-zinc-400">Follows the order of the programming classes in Full Sail University's Computer Science associate degree, then goes on to Expert C++. Not made by or connected to Full Sail.</p>
     </aside>
     <main key={here} className="min-w-0 flex-1 overflow-y-auto p-4 pt-14 lg:p-8">{children}</main>
   </div>;

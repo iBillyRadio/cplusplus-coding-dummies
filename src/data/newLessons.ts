@@ -2,7 +2,7 @@ import type { Lesson } from './lessons';
 import { stage, top, type S } from './stage';
 
 const r = String.raw;
-const lesson = (id: string, title: string, concept: string, description: string, story: string, exampleCode: string, efficiencyTip: string, stages: S[]): Lesson => ({
+export const lesson = (id: string, title: string, concept: string, description: string, story: string, exampleCode: string, efficiencyTip: string, stages: S[]): Lesson => ({
   id, title, module: 'PG1', concept, description, intro: { story, exampleCode, efficiencyTip }, stages: stages.map(stage),
 });
 

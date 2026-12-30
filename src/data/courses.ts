@@ -1,6 +1,6 @@
 // The programming classes of Full Sail University's Computer Science associate degree, in the order they are taken.
 // Class names, months and descriptions: catalog.fullsail.edu. This app is not made by or connected to Full Sail.
-export type ModuleType = 'PG1' | 'PG2' | 'SYSTEMS' | 'PROJECT' | 'DSA' | 'SE';
+export type ModuleType = 'PG1' | 'PG2' | 'SYSTEMS' | 'PROJECT' | 'DSA' | 'SE' | 'EXPERT';
 
 export interface Course {
   id: ModuleType;
@@ -45,6 +45,11 @@ export const courses: Course[] = [
     kid: 'Find mistakes, prove your code works, and leave the room tidy for your friends.',
     lessons: ['lesson-debugging', 'lesson-testing', 'lesson-refactoring'],
   },
+  {
+    id: 'EXPERT', name: 'Expert C++', month: 'After the degree', skill: 'Expert',
+    kid: 'The dark corners: toys that clean up by themselves, hidden holes, and many robots at once.',
+    lessons: ['lesson-raii', 'lesson-unique', 'lesson-shared', 'lesson-danger', 'lesson-threads', 'lesson-locks', 'lesson-dijkstra'],
+  },
 ];
 
 // Plain names: you see exactly what you are studying.
@@ -60,5 +65,6 @@ export const names: Record<string, string> = {
   'lesson-linked-list': 'Linked lists', 'lesson-dlist': 'Doubly linked lists', 'lesson-stack-queue': 'Stacks and queues', 'lesson-hash': 'Hash tables', 'lesson-sets': 'Sets',
   'lesson-merge': 'Merge sort', 'lesson-trees': 'Trees', 'lesson-bst': 'Binary search trees', 'lesson-heap': 'Heaps and priority queues', 'lesson-huffman': 'Huffman compression',
   'lesson-graphs': 'Graphs', 'lesson-bfs-dfs': 'Graph search: BFS and DFS', 'lesson-pick': 'Choosing the right data structure', 'lesson-debugging': 'Debugging', 'lesson-testing': 'Testing',
-  'lesson-refactoring': 'Refactoring (clean code)',
+  'lesson-refactoring': 'Refactoring (clean code)', 'lesson-raii': 'RAII (cleaning up by itself)', 'lesson-unique': 'unique_ptr and move', 'lesson-shared': 'shared_ptr and weak_ptr',
+  'lesson-danger': 'Undefined behavior', 'lesson-threads': 'Threads and data races', 'lesson-locks': 'Mutex, deadlock, async', 'lesson-dijkstra': "Dijkstra's shortest path",
 };

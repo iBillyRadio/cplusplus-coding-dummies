@@ -1,7 +1,7 @@
 // Moving pictures. Each one really runs the algorithm and takes a photo after every step.
 export type Tone = 'now' | 'good' | 'off' | 'look';
 export interface Node { id: string; label: string; x: number; y: number; tone?: Tone; tag?: string; round?: boolean }
-export type Edge = [from: string, to: string, tone?: Tone];
+export type Edge = [from: string, to: string, tone?: Tone, label?: string];
 export interface Frame { cap: string; nodes: Node[]; edges?: Edge[] }
 
 type Marks = Record<number, Tone>;
@@ -339,10 +339,64 @@ const turnAround = (): Frame[] => {
   ];
 };
 
+// ---- expert
+const doorShuts = (): Frame[] => {
+  const pic = (cap: string, line: number, door?: Tone, label = ''): Frame => ({ cap, nodes: [...['{', 'Door d;', 'play', '}', 'go on'].map((l, i): Node => ({ id: 'l' + i, label: l, x: 160, y: 40 + i * 48, tone: i === line ? 'now' : undefined })), ...(door ? [{ id: 'd', label, x: 460, y: 130, tone: door, tag: 'the door' }] : [])] });
+  return [pic('Robo goes into the room.', 0), pic('Door d; The door is made, and it opens.', 1, 'good', 'open'), pic('Robo plays. The door is still open.', 2, 'good', 'open'), pic('The } is the end of the room. The door shuts BY ITSELF. Nobody had to remember it.', 3, 'look', 'shut'), pic('Robo goes on. Nothing is left lying around.', 4)];
+};
+const oneOwner = (): Frame[] => {
+  const pic = (cap: string, who?: 'p' | 'q'): Frame => ({ cap, nodes: [{ id: 'p', label: 'p', x: 170, y: 70, tone: who === 'p' ? 'good' : 'off', tag: who === 'p' ? 'owner' : 'empty' }, { id: 'q', label: 'q', x: 170, y: 200, tone: who === 'q' ? 'good' : 'off', tag: who === 'q' ? 'owner' : 'empty' }, ...(who ? [{ id: 'x', label: '5', x: 460, y: 135, tone: 'now' as Tone, round: true }] : [])], edges: who ? [[who, 'x', 'good']] : [] });
+  return [pic('p holds the only string to the balloon.', 'p'), pic('auto q = p;   Not allowed! There is only one string. It does not compile.', 'p'), pic('auto q = move(p);   p hands the string over. The balloon did not move, only the owner changed.', 'q'), pic('q leaves the room. The balloon is cleaned up by itself. No delete.')];
+};
+const lastOne = (): Frame[] => {
+  const pic = (cap: string, inside: string[]): Frame => ({ cap, nodes: [...inside.map((k): Node => ({ id: k, label: k, x: 170, y: 60 + 'abc'.indexOf(k) * 75, tone: 'good' })), { id: 'x', label: inside.length ? 'light on' : 'light off', x: 460, y: 135, tone: inside.length ? 'now' : 'off', tag: `count ${inside.length}` }], edges: inside.map((k): Edge => [k, 'x', 'good']) });
+  return [pic('a makes the thing. One owner.', ['a']), pic('auto b = a;   One more kid in the room. The counter says 2.', ['a', 'b']), pic('c comes, too.', ['a', 'b', 'c']), pic('a leaves. The light stays on, others still need it.', ['b', 'c']), pic('b leaves.', ['c']), pic('c was the last one. The counter is 0, and the light goes off.', [])];
+};
+const hole = (): Frame[] => {
+  const old = (t: Tone = 'good') => row([1, 2, 3], range(0, 3, t), {}, 70, undefined, 'old');
+  const note = (t: Tone): Node => ({ id: 'n', label: 'first', x: 90, y: 150, tone: t });
+  return [
+    { cap: 'int& first = v[0];   first is a note to box number 0.', nodes: [...old(), note('now')], edges: [['n', 'old0', 'now']] },
+    { cap: 'v.push_back(4);   The row is full. It moves to a bigger house!', nodes: [...old('off'), note('now'), ...row([1, 2, 3, 4], range(0, 4, 'good'), {}, 220, undefined, 'new')], edges: [['n', 'old0', 'now']] },
+    { cap: 'The old house is torn down. But the note still says the OLD address.', nodes: [...old('off').map(n => ({ ...n, label: '?' })), note('look'), ...row([1, 2, 3, 4], range(0, 4, 'good'), {}, 220, undefined, 'new')], edges: [['n', 'old0', 'look']] },
+    { cap: 'int first = v[0];   A copy has its own box. The row may move as often as it likes.', nodes: [{ ...note('good'), label: '1', tag: 'first' }, ...row([1, 2, 3, 4], range(0, 4, 'good'), {}, 220, undefined, 'new')] },
+  ];
+};
+const race = (): Frame[] => {
+  const pic = (cap: string, box: number, a: string, b: string, on: 'a' | 'b' | 'ab' | '', bad = false): Frame => ({ cap, nodes: [{ id: 'a', label: a, x: 130, y: 135, tone: on.includes('a') ? 'now' : undefined, tag: 'Robo A' }, { id: 'x', label: String(box), x: 320, y: 135, tone: bad ? 'look' : 'good', tag: 'the box' }, { id: 'b', label: b, x: 510, y: 135, tone: on.includes('b') ? 'now' : undefined, tag: 'Robo B' }] });
+  return [pic('Two robots want to add 1. The box says 5. In the end it should be 7.', 5, '-', '-', ''), pic('A looks into the box: 5.', 5, 'sees 5', '-', 'a'), pic('B looks, too, before A is done: 5.', 5, 'sees 5', 'sees 5', 'b'), pic('A adds one and writes 6.', 6, 'wrote 6', 'sees 5', 'a'), pic('B also adds one to ITS 5, and writes 6.', 6, 'wrote 6', 'wrote 6', 'b'), pic('It says 6, not 7. One count is lost! That is a data race.', 6, 'wrote 6', 'wrote 6', '', true), pic('With atomic<int> nobody can come in between: 5, 6, 7.', 7, 'done', 'done', '')];
+};
+const keys = (): Frame[] => {
+  const mia: Node = { id: 'm', label: 'Mia', x: 130, y: 135 }, tom: Node = { id: 't', label: 'Tom', x: 510, y: 135 };
+  const red: Node = { id: 'r', label: 'red', x: 320, y: 60 }, blue: Node = { id: 'b', label: 'blue', x: 320, y: 210 };
+  return [{ cap: 'Two keys. Both kids need both keys.', nodes: [mia, tom, red, blue] },
+    { cap: 'Mia takes the red one. At the same time Tom takes the blue one.', nodes: [mia, tom, { ...red, tone: 'good' }, { ...blue, tone: 'good' }], edges: [['m', 'r', 'good'], ['t', 'b', 'good']] },
+    { cap: 'Mia waits for blue. Tom waits for red. Nobody lets go. Deadlock!', nodes: [{ ...mia, tone: 'look' }, { ...tom, tone: 'look' }, red, blue], edges: [['m', 'r', 'good'], ['t', 'b', 'good'], ['m', 'b', 'look'], ['t', 'r', 'look']] },
+    { cap: 'scoped_lock takes both at once. Mia has both, Tom waits at the door.', nodes: [{ ...mia, tone: 'good' }, { ...tom, tone: 'off' }, red, blue], edges: [['m', 'r', 'good'], ['m', 'b', 'good']] },
+    { cap: 'Mia is done and gives both back. Now it is the turn of Tom.', nodes: [{ ...mia, tone: 'off' }, { ...tom, tone: 'good' }, red, blue], edges: [['t', 'r', 'good'], ['t', 'b', 'good']] }];
+};
+const dijkstra = (): Frame[] => {
+  const spot: [number, number][] = [[110, 135], [330, 50], [330, 215], [540, 215]], ways: [number, number, number][] = [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 5]];
+  const dist = [0, Infinity, Infinity, Infinity], done = new Set<number>(), f: Frame[] = []; let heap: [number, number][] = [[0, 0]];
+  const pic = (cap: string, now?: number, via?: number) => f.push({ cap, nodes: spot.map(([x, y], i) => ({ id: 'g' + i, label: String(i), x, y, round: true, tone: i === now ? 'now' : done.has(i) ? 'good' : undefined, tag: dist[i] === Infinity ? '?' : `${dist[i]} mi` })), edges: ways.map(([a, b, w]): Edge => ['g' + a, 'g' + b, now !== undefined && via !== undefined && [a, b].includes(now) && [a, b].includes(via) ? 'now' : undefined, String(w)]) });
+  pic('Four towns. The numbers on the roads are miles. How far is everything from town 0?');
+  while (heap.length) {
+    heap = heap.sort((a, b) => a[0] - b[0]); const [d, u] = heap.shift()!;
+    if (d > dist[u]) { pic(`Town ${u} comes out again with ${d}. That is an old, longer way. Skip it.`); continue; }
+    pic(`The nearest one in the heap is town ${u}, ${d} miles. That is its shortest way for sure.`, u); done.add(u);
+    for (const [a, b, w] of ways) { const v = a === u ? b : b === u ? a : -1; if (v < 0 || done.has(v)) continue;
+      const better = d + w < dist[v], before = dist[v]; if (better) { dist[v] = d + w; heap.push([d + w, v]); }
+      pic(better ? `To town ${v} over here: ${d} + ${w} = ${d + w}. ${before === Infinity ? 'First way we know.' : `Better than ${before}!`} Write it down.` : `To town ${v}: ${d} + ${w} is not better than ${before}.`, u, v); }
+  }
+  pic('Done! Look at town 1: the way over town 2 is shorter than the straight road.');
+  return f;
+};
+
 /** lesson id or pattern id -> its picture */
 export const visuals: Record<string, () => Frame[]> = {
   'lesson-4': loop, 'lesson-arrays': biggest, 'lesson-recursion': recursion, 'lesson-sorting': bubble, 'lesson-binary-search': binary, 'lesson-pointers': pointers, 'lesson-rule3': copies,
   'lesson-life': life, 'lesson-big-o': bigO, 'lesson-dynarray': grow, 'lesson-linked-list': linked, 'lesson-dlist': doubly, 'lesson-stack-queue': stackQueue, 'lesson-hash': hashing, 'lesson-sets': sets,
   'lesson-merge': mergeSort, 'lesson-trees': depth, 'lesson-bst': bst, 'lesson-heap': heap, 'lesson-huffman': huffman, 'lesson-graphs': graph, 'lesson-bfs-dfs': search, 'lesson-pick': pairHash,
+  'lesson-raii': doorShuts, 'lesson-unique': oneOwner, 'lesson-shared': lastOne, 'lesson-danger': hole, 'lesson-threads': race, 'lesson-locks': keys, 'lesson-dijkstra': dijkstra,
   hash: pairHash, two: twoEnds, window: windowed, prefix, stack: brackets, binary, list: turnAround, tree: depth, graph: search, heap, back: bags, dp: stairs, greedy: glue,
 };

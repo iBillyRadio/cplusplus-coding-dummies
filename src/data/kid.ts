@@ -1,4 +1,6 @@
 // Every lesson again, told to an 8-year-old. One story from start to end: Robo, a toy robot who does exactly what you say.
+import { expertKid } from './expertLessons';
+
 export interface Kid {
   say: string[];                       // short paragraphs, small words
   words: [string, string][];           // the big class word -> what it means
@@ -9,6 +11,7 @@ export interface Kid {
 }
 
 export const kid: Record<string, Kid> = {
+  ...expertKid,
   // ------------------------------------------------------------------ Programming I
   'lesson-1': {
     say: ["Meet Robo. Robo is a toy robot. Robo is very fast and never gets tired, but Robo only does what you say. Not what you mean. What you SAY.",

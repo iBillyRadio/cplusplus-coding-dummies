@@ -11,7 +11,7 @@ import type { Connect, Plugin } from 'vite';
 export interface RunResult { ok: boolean; stage: 'compile' | 'run' | 'none'; out: string; error: string; ms: number }
 
 const HEADERS = ['iostream', 'vector', 'string', 'map', 'unordered_map', 'set', 'unordered_set', 'stack', 'queue', 'deque', 'list', 'algorithm', 'functional', 'numeric',
-  'utility', 'tuple', 'array', 'memory', 'fstream', 'sstream', 'iomanip', 'cmath', 'climits', 'cctype', 'cassert', 'stdexcept', 'exception', 'bitset', 'chrono'];
+  'utility', 'tuple', 'array', 'memory', 'fstream', 'sstream', 'iomanip', 'cmath', 'climits', 'cctype', 'cassert', 'stdexcept', 'exception', 'bitset', 'chrono', 'thread', 'mutex', 'atomic', 'future'];
 const LIMIT_MS = 8000, MAX_OUT = 200_000;
 
 type Tool = { name: string; home: string; build: (dir: string) => Promise<string | null> };
@@ -45,7 +45,7 @@ async function findTool(): Promise<Tool | null> {
   for (const cxx of ['g++', 'clang++']) {
     if ((await sh(cxx, ['--version'], home)).code === 0) {
       return { name: cxx, home, build: async dir => {
-        const r = await sh(cxx, ['-std=c++20', '-O2', '-D_GLIBCXX_ASSERTIONS', '-include', path.join(home, 'pch.h'), 'main.cpp', '-o', 'main.exe'], dir);
+        const r = await sh(cxx, ['-std=c++20', '-O2', '-pthread', '-D_GLIBCXX_ASSERTIONS', '-include', path.join(home, 'pch.h'), 'main.cpp', '-o', 'main.exe'], dir);
         return r.code === 0 ? null : r.text;
       } };
     }

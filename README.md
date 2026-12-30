@@ -6,7 +6,7 @@ Many people give up at data structures and algorithms. Many more finish a degree
 
 ## What is inside
 
-- **49 lessons** in the order of a computer science degree: Programming I, Programming II, Systems Programming, Project, Data Structures and Algorithms, Software Engineering. Every lesson has one story, small words, a quick question, and three steps of real code.
+- **56 lessons** in the order of a computer science degree, and then on to expert: Programming I, Programming II, Systems Programming, Project, Data Structures and Algorithms, Software Engineering, Expert C++ (smart pointers, undefined behavior, threads, Dijkstra). Every lesson has one story, small words, a quick question, and three steps of real code.
 - **Moving pictures** for the hard ideas: sorting, recursion, pointers, linked lists, hash tables, trees, heaps, graphs and more. Go step by step, forward and back.
 - **"You already know half of this"**: every lesson says what it is built from, and **How it all connects** shows the whole map.
 - **Interview gym**: 30 problems in 14 patterns. Each one goes *spot the pattern → plan → pseudocode → fill the gaps → alone*. Solved problems come back after 1, 3, 7, 14 and 30 days.
