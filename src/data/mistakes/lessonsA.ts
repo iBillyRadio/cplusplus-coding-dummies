@@ -1,6 +1,6 @@
 // Big O, dynamic array, linked lists, stacks and queues, hash tables, sets, merge sort.
 import type { Mistake } from './types';
-import { oops } from './make';
+import { oops, byLuck } from './make';
 
 export const lessonsA: Record<string, Mistake[]> = {
   'lesson-big-o#1': [
@@ -60,10 +60,10 @@ export const lessonsA: Record<string, Mistake[]> = {
       'A question that always gets a yes does not help. Only one case means full: no place is left.', 'lesson-3'),
   ],
   'lesson-dynarray#2': [
-    oops('You copy the address, not the toys', 'bigger = old;',
+    byLuck(oops('You copy the address, not the toys', 'bigger = old;',
       'Both are notes with an address. You write the old address on the second note. No toy moves! Now both notes show the old house, it is torn down two times, and it breaks.',
       'What stands on the note called bigger?', ['Only an address', 'All the toys', 'The number of toys'],
-      'The toys have to be carried one by one, from each old box to the same new box.', 'lesson-pointers'),
+      'The toys have to be carried one by one, from each old box to the same new box.', 'lesson-pointers', '[;{]bigger=old;')),
     oops('You always carry the first toy', 'for (int i = 0; i < size; i++) { bigger[i] = old[0]; }',
       'The new boxes change, that is good. But you always take from old box number 0. So the new row is 5, 5, 5.',
       'You fill new box number 2. From which old box does its toy come?', ['From number 2', 'From number 0', 'From the last one'],
@@ -74,18 +74,22 @@ export const lessonsA: Record<string, Mistake[]> = {
       'To get the toy, you have to open the old box with this number.', 'lesson-arrays'),
   ],
   'lesson-dynarray#3': [
-    oops('You tear down the new house, too', 'data = bigger;\n  delete[] data;',
+    byLuck(oops('You tear down the new house, too', 'data = bigger;\n  delete[] data;',
       'First you write the new address on the note. Then you tear down the house on the note, and that is the new one now! The toys are gone, and it breaks.',
       'You want to tear down the OLD house. When does the note still show it?', ['Before you write the new address on it', 'After you write the new address on it', 'Never'],
-      'You have the two right lines. Read them like a story and look at which house the note shows each time.', 'lesson-memory', 'data=bigger;delete'),
+      'You have the two right lines. Read them like a story and look at which house the note shows each time.', 'lesson-memory', '[;{]data=bigger;delete')),
+    byLuck(oops('Nobody tears down the old house', 'data = bigger;',
+      'Robo says the right thing, so it looks fine. But the only note to the old house is gone now. Nobody can ever tear it down, and it takes up space for ever. That is a memory leak.',
+      'Which note still shows the old house after data = bigger?', ['None', 'data', 'bigger'],
+      'So the old house must go before you write a new address on its note.', 'lesson-memory', '3,0\\};data=bigger;cout')),
     oops('Your note still shows the old address', 'delete[] data;',
       'The old house is gone, but the note still shows where it was. Robo goes there and finds nothing good. It breaks.',
       'The old house is torn down. What must stand on the note now?', ['The address of the new house', 'The old address', 'The number of toys'],
       'After moving, tell your friends the new address. One short line is missing.', 'lesson-pointers', '3,0\\};delete\\[\\]data;cout'),
-    oops('You move the wrong note', 'delete[] data;\n  bigger = data;',
+    byLuck(oops('You move the wrong note', 'delete[] data;\n  bigger = data;',
       'The = sign puts the right side INTO the left side. So you write the old, torn down address on the note bigger. Then nobody knows the way to the new house.',
       'Which note should change?', ['data', 'bigger', 'Both'],
-      'What changes stands on the left of the = sign. What you copy from stands on the right.', 'lesson-2', 'bigger=data'),
+      'What changes stands on the left of the = sign. What you copy from stands on the right.', 'lesson-2', '[;{]bigger=data;')),
     oops('You build a third house, and it is empty', 'delete[] data;\n  data = new int[4]{};',
       'You tear down the old house and then you build a brand new one. But the bigger house is already there, with all the toys in it! Your third house has only zeros.',
       'Who already has a house with all the toys?', ['bigger', 'data', 'Nobody'],

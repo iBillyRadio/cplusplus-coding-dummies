@@ -13,7 +13,7 @@ import { accepts } from '../utils/validation';
 import { draft, progress, useProgress } from '../utils/progress';
 import { compiler, run } from '../utils/run';
 import { sameSaid } from '../utils/harness';
-import { coachLesson, type Advice } from '../utils/coach';
+import { coachLesson, onlyLuck, type Advice } from '../utils/coach';
 import { CoachCard } from './Coach';
 import { Btn, Card, Code, Head, Loading, Quiz, Speak, StepPlayer, Tick } from './ui';
 
@@ -92,7 +92,7 @@ const Write = ({ lesson, next }: { lesson: Lesson; next?: string }) => {
     const says = !r?.ok || !stage.prints || !!typed || sameSaid(r.out, stage.prints);
     const written = accepts(code, stage.solution) && says;
     // another way that says the right thing is fine, too, if something was really written
-    const works = !!r?.ok && !!stage.prints && !stage.strict && code.replace(/\s/g, '') !== stage.codeTemplate.replace(/\s/g, '') && sameSaid(r.out, stage.prints);
+    const works = !!r?.ok && !!stage.prints && !stage.strict && code.replace(/\s/g, '') !== stage.codeTemplate.replace(/\s/g, '') && sameSaid(r.out, stage.prints) && !(await onlyLuck(lesson.id, n + 1, code));
     if (stage.prints && r && !r.ok) { setTries(tries + 1); setSay({ ok: false, text: r.stage === 'compile' ? 'Robo can not read this yet.' : 'It starts, but then something goes wrong.' }); return void await coach(); }
     if (written || works) return setSay({ ok: true, text: written ? 'Yes! That is right.' : 'Yes! Your own way, and it works.' });
     setTries(tries + 1);

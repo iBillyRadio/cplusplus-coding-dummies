@@ -91,7 +91,7 @@ const watch = async (make: (code: string, extra: string) => string, code: string
 const byMistake = (m: Mistake, w: { steps: Step[] } | null, focus?: number): Advice => ({ sure: true, title: m.name, text: m.sees, mistake: m, lesson: m.lesson, steps: w?.steps, focus });
 const pick = async (load: () => Promise<Record<string, Mistake[]>>, id: string, sign: string, code: string) => {
   const list = (await load().catch(() => ({} as Record<string, Mistake[]>)))[id] ?? [], tight = mask(code).replace(/\s+/g, ''), has = (m: Mistake) => !m.also || new RegExp(m.also).test(tight);
-  return list.find(m => m.sign === sign && m.also && has(m)) ?? list.find(m => m.sign === sign && has(m)) ?? null;
+  return list.find(m => m.lucky && has(m)) ?? list.find(m => m.sign === sign && m.also && has(m)) ?? list.find(m => m.sign === sign && has(m)) ?? null;
 };
 
 export const coachProblem = async (p: Problem, code: string, v: Verdict): Promise<Advice> => {
@@ -108,6 +108,9 @@ export const coachProblem = async (p: Problem, code: string, v: Verdict): Promis
   return { sure: false, word: 'wrong', title: 'It runs, but the answer is not right yet', text: `For ${t.name} the right answer is ${test.want}, and yours is ${t.got || 'nothing'}.`, todo: 'Go through your steps below. Say before every step what SHOULD happen. The first time it does something else, you found it.', steps: w?.steps, focus: 0, test };
 };
 const quickLoop = async (p: Problem, code: string, i: number) => { const w = await watch((c, x) => program({ ...p, tests: [p.tests[i]] }, c, x), code, p.pattern !== 'stdin', p.pattern === 'stdin' ? p.tests[i][1] : undefined); return !!w && (w.endless || (/^Time is up/.test(w.r.error) && !/\d{4}/.test(p.tests[i][1]))); };
+
+/** says the right thing, but only by luck: bad memory that nobody noticed this time */
+export const onlyLuck = async (id: string, n: number, code: string) => !!(await pick(async () => (await import('../data/mistakes/lessons')).lessonMistakes, `${id}#${n}`, '', code))?.lucky;
 
 export const coachLesson = async (id: string, n: number, s: Stage, code: string, r: RunResult): Promise<Advice | null> => {
   if (r.stage === 'none') return null;
