@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, CheckCircle, Circle, Eye, ListOrdered, Play, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle, Circle, Eye, Lightbulb, ListOrdered, Play, RotateCcw } from 'lucide-react';
 import { patterns, problems, spots, type Problem } from '../data/practice';
 import { names } from '../data/courses';
 import { day, draft, progress, useProgress } from '../utils/progress';
 import { compiler, judge, type Verdict } from '../utils/run';
+import { coachProblem, type Advice } from '../utils/coach';
+import { CoachCard } from './Coach';
 import { Btn, Card, Code, Head, Loading, StepPlayer } from './ui';
 
 import { indent, plain, pseudo } from '../data/pseudo';
@@ -99,22 +101,29 @@ const Solve = ({ p, start, name, onAll, real }: { p: Problem; start: string; nam
   const [code, setCode] = useState(() => draft.get(key, start));
   const [v, setV] = useState<Verdict | null>(null);
   const [sample, setSample] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false), [help, setHelp] = useState<{ a: Advice; code: string } | null>(null), [asking, setAsking] = useState(false), [line, setLine] = useState<number>();
   const [cc, setCc] = useState<string | null | undefined>(undefined);
   useEffect(() => { void compiler().then(setCc); }, []);
-  const edit = (c: string) => { setCode(c); draft.set(key, c === start ? null : c); };
+  const edit = (c: string) => { setCode(c); setLine(undefined); draft.set(key, c === start ? null : c); };
   const go = async (one = false) => {
     if (busy || !cc) return;
+    setHelp(null); setLine(undefined);
     if (code.includes('___')) return setV({ tests: [], all: false, error: 'There is still a gap: ___' });
     setBusy(true); const r = await judge(one ? { ...p, tests: p.tests.slice(0, 1) } : p, code); setBusy(false); setSample(one); setV(r); if (r.all && !one) onAll();
+    if (!r.all && !real) await coach(r);
   };
+  const coach = async (r: Verdict) => { if (asking) return; setAsking(true); const a = await coachProblem(p, code, r).catch(() => null); setAsking(false); if (a) { setHelp({ a, code }); setLine(a.line); } };
   return <div className="grid gap-3">
-    <div className="h-[52vh]"><Suspense fallback={<p>Loading...</p>}><Editor code={code} onChange={edit} onRun={() => void go(real)} /></Suspense></div>
+    <div className="h-[52vh]"><Suspense fallback={<p>Loading...</p>}><Editor code={code} line={line} onChange={edit} onRun={() => void go(real)} /></Suspense></div>
     <div className="flex flex-wrap gap-2">{real && <Btn plain onClick={() => void go(true)} disabled={busy || !cc}><Play size={18} />{busy ? 'Working...' : 'Run'}</Btn>}<Btn onClick={() => void go()} disabled={busy || !cc}>{real ? <><Check size={18} />Submit</> : <><Play size={18} />{busy ? 'Working...' : 'Run all tests'}</>}</Btn><Btn plain onClick={() => { if (code === start || confirm('Start again? What you typed goes away.')) { edit(start); setV(null); } }}><RotateCcw size={18} />Start again</Btn>
       {name === 'alone' && <Btn plain onClick={() => { if (code === start || confirm('This replaces what you typed. Okay?')) edit(noted(p)); }}><ListOrdered size={18} />Put in the pseudocode as comments</Btn>}</div>
     <Loading />
     {cc === null && <p className="rounded-xl border border-orange-500 bg-black p-3">This browser is too old to run C++, so the tests can not run. Update it (Chrome, Edge, Firefox or Safari). Or on your own computer: install Visual Studio with C++, or g++, and start the app with <code>npm run dev</code>.</p>}
-    {v && (real ? <Real v={v} sample={sample} /> : <Results v={v} />)}
+    {v && real && <Real v={v} sample={sample} />}
+    {v && real && !v.all && !help && <div><Btn plain disabled={asking} onClick={() => void coach(v)}><Lightbulb size={18} />{asking ? 'Looking at your code...' : 'Help me find it (a real test will not)'}</Btn></div>}
+    {asking && !real && <p role="status" className="text-lg text-zinc-200">Looking at what your code did...</p>}
+    {help && <CoachCard key={help.code + help.a.title} a={help.a} code={help.code} error={v?.error} word={v && verdict(v) !== 'Compile Error' && !v.error ? verdict(v) : undefined} onLine={setLine} />}
+    {v && !real && (help && !v.tests.length ? null : <Results v={help ? { ...v, error: '' } : v} />)}
   </div>;
 };
 

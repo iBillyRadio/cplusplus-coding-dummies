@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "tsx tools/check.ts",
-    "test:certs": "tsx tools/checkCerts.ts"
+    "test:certs": "tsx tools/checkCerts.ts",
+    "test:trace": "tsx tools/checkTrace.ts 0 1",
+    "test:coach": "tsx tools/checkCoach.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",

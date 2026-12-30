@@ -10,6 +10,8 @@ import { accepts } from '../utils/validation';
 import { draft, progress, useProgress } from '../utils/progress';
 import { compiler, run } from '../utils/run';
 import { sameSaid } from '../utils/harness';
+import { coachLesson, type Advice } from '../utils/coach';
+import { CoachCard } from './Coach';
 import { Btn, Card, Code, Head, Loading, Quiz, Speak, StepPlayer, Tick } from './ui';
 
 const Editor = lazy(() => import('./Editor'));
@@ -65,28 +67,30 @@ const Write = ({ lesson, next }: { lesson: Lesson; next?: string }) => {
   const [tries, setTries] = useState(0);
   const [say, setSay] = useState<{ ok: boolean; text: string } | null>(null);
   const [out, setOut] = useState<{ text: string; bad: boolean } | null>(null);
-  const [typed, setTyped] = useState('');
+  const [typed, setTyped] = useState(''), [help, setHelp] = useState<{ a: Advice; code: string } | null>(null), [asking, setAsking] = useState(false), [line, setLine] = useState<number>();
   const [busy, setBusy] = useState(false);
   const [cc, setCc] = useState<string | null>(null);
   useEffect(() => { void compiler().then(setCc); }, []);
-  const edit = (c: string) => { setCode(c); draft.set(key, c === stage.codeTemplate ? null : c); if (say) setSay(null); };
-  const move = (to: number) => { const s = lesson.stages[to]; setN(to); setCode(draft.get(`${lesson.id}_${to}`, s.codeTemplate)); setTries(0); setSay(null); setOut(null); };
+  const edit = (c: string) => { setCode(c); draft.set(key, c === stage.codeTemplate ? null : c); if (say) setSay(null); setLine(undefined); };
+  const move = (to: number) => { const s = lesson.stages[to]; setN(to); setCode(draft.get(`${lesson.id}_${to}`, s.codeTemplate)); setTries(0); setSay(null); setOut(null); setHelp(null); setLine(undefined); };
   const canRun = cc !== null && /\bmain\s*\(/.test(code);
 
   const go = async (check: boolean) => {
     if (busy) return;
-    setBusy(true); setOut(null);
+    setBusy(true); setOut(null); setHelp(null); setLine(undefined);
     const r = (await compiler()) !== null && /\bmain\s*\(/.test(code) ? await run(code, typed || stage.stdin) : null;
     setBusy(false);
     if (r) setOut({ text: r.error ? `${r.out}\n${r.error}`.trim() : r.out || '(Robo said nothing)', bad: !!r.error });
-    if (!check) return;
+    const coach = async () => { if (!r) return; setAsking(true); const a = await coachLesson(lesson.id, n + 1, stage, code, r).catch(() => null); setAsking(false); if (a) { setHelp({ a, code }); setLine(a.line); } };
+    if (!check) { if (r && !r.ok) await coach(); return; }
     const written = accepts(code, stage.solution);
     // another way that says the right thing is fine, too, if something was really written
     const works = !!r?.ok && !!stage.prints && !stage.strict && code.replace(/\s/g, '') !== stage.codeTemplate.replace(/\s/g, '') && sameSaid(r.out, stage.prints);
-    if (stage.prints && r && !r.ok) { setTries(tries + 1); return setSay({ ok: false, text: r.stage === 'compile' ? 'Robo can not read this yet. Look at the line number below.' : 'It starts, but then something goes wrong. Look below.' }); }
+    if (stage.prints && r && !r.ok) { setTries(tries + 1); setSay({ ok: false, text: r.stage === 'compile' ? 'Robo can not read this yet.' : 'It starts, but then something goes wrong.' }); return void await coach(); }
     if (written || works) return setSay({ ok: true, text: written ? 'Yes! That is right.' : 'Yes! Your own way, and it works.' });
     setTries(tries + 1);
     setSay({ ok: false, text: tries === 0 ? `Not yet. Think again: ${k.steps[n]}` : `Hint: ${stage.hint}` });
+    await coach();
   };
   const on = () => { if (n + 1 < lesson.stages.length) { progress.stage(lesson.id, n + 1); move(n + 1); } else { progress.finish(lesson.id); location.hash = next ? '/learn/' + next : '/gym'; } };
   const answer = stage.answer;
@@ -102,13 +106,15 @@ const Write = ({ lesson, next }: { lesson: Lesson; next?: string }) => {
         <p className="text-lg"><Tick>{say.text}</Tick></p>
         {say.ok && <div className="mt-3"><Btn onClick={on}>{n + 1 < lesson.stages.length ? 'Next step' : 'Finish'}<ArrowRight size={18} /></Btn></div>}
       </div>}
-      {out && <Card className="p-4!"><p className="mb-2 text-sm text-zinc-400">What Robo says</p><pre className={`max-h-60 overflow-auto whitespace-pre-wrap font-mono text-sm ${out.bad ? 'text-red-300' : 'text-green-300'}`}>{out.text}</pre></Card>}
+      {asking && <p role="status" className="text-lg text-zinc-200">Looking at what your code did...</p>}
+      {help && !say?.ok && <CoachCard key={help.code + help.a.title} a={help.a} code={help.code} error={out?.bad ? out.text : undefined} onLine={setLine} />}
+      {out && !help?.a.raw && <Card className="p-4!"><p className="mb-2 text-sm text-zinc-400">What Robo says</p><pre className={`max-h-60 overflow-auto whitespace-pre-wrap font-mono text-sm ${out.bad ? 'text-red-300' : 'text-green-300'}`}>{out.text}</pre></Card>}
       {tries >= 3 && !say?.ok && answer && <Card><p className="mb-2">Three tries! Here is one way. Read it, then type it yourself. Your fingers learn too.</p><Code>{answer}</Code></Card>}
       <Loading />
       {cc === null && <p className="text-sm text-zinc-300">This browser is too old to run C++, so only the text is checked. Update it, and the code really runs. Or: with <code>npm run dev</code> and a compiler on your computer, the code really runs.</p>}
     </div>
     <div className="flex flex-col gap-3">
-      <div className="h-[55vh]"><Suspense fallback={<p>Loading...</p>}><Editor code={code} onChange={edit} onRun={() => void go(true)} /></Suspense></div>
+      <div className="h-[55vh]"><Suspense fallback={<p>Loading...</p>}><Editor code={code} line={line} onChange={edit} onRun={() => void go(true)} /></Suspense></div>
       {canRun && /\bcin\b|getline/.test(code) && <label className="text-sm">What you type while it runs{stage.stdin && ` (empty: ${stage.stdin})`}<textarea value={typed} onChange={e => setTyped(e.target.value)} rows={2} className="mt-1 w-full rounded-xl border border-zinc-600 bg-black p-2 font-mono" /></label>}
       <div className="flex flex-wrap gap-2">
         <Btn onClick={() => void go(true)} disabled={busy}><Check size={18} />{busy ? 'Working...' : 'Check it'}</Btn>

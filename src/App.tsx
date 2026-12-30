@@ -8,6 +8,7 @@ import { PseudoView } from './components/Pseudo';
 import { TestPageView } from './components/TestPage';
 import { GaugeView } from './components/Gauge';
 import { MapView } from './components/MapView';
+import { ErrorsView } from './components/Errors';
 import { CertsView } from './components/certs/Certs';
 
 const place = () => location.hash.slice(1) || '/map';
@@ -24,6 +25,7 @@ const screen = (here: string) => {
   if (page === 'testpage') return <TestPageView />;
   if (page === 'where') return <GaugeView />;
   if (page === 'certs') return <CertsView a={id} b={more} c={last} />;
+  if (page === 'errors') return <ErrorsView key={id} id={id} />;
   if (page === 'spot') return <Spot />;
   if (page === 'test') return <Interview />;
   return <MapView />;

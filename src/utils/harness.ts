@@ -23,8 +23,8 @@ const HEAD = String.raw`#include <iostream>
 using namespace std;
 struct ListNode { int val; ListNode* next; ListNode(int x = 0, ListNode* n = nullptr) : val(x), next(n) {} };
 struct TreeNode { int val; TreeNode* left; TreeNode* right; TreeNode(int x = 0) : val(x), left(nullptr), right(nullptr) {} };
-#line 1 "main.cpp"
 `;
+const USER = '#line 1 "main.cpp"\n';
 const TAIL = String.raw`
 #line 1 "tests"
 namespace lab {
@@ -57,8 +57,9 @@ using namespace lab;
 int main() {
 `;
 
-export const program = (p: Problem, code: string) => p.pattern === 'stdin' ? code :
-  HEAD + code + TAIL + p.tests.map(([, call, want], i) => `  check(${i}, [&] { ${call} }, ${want});`).join('\n') + '\n  return 0;\n}\n';
+/** extra goes before the learner's code, the line numbers stay right */
+export const program = (p: Problem, code: string, extra = '') => p.pattern === 'stdin' ? (extra && extra + USER) + code :
+  HEAD + extra + USER + code + TAIL + p.tests.map(([, call, want], i) => `  check(${i}, [&] { ${call} }, ${want});`).join('\n') + '\n  return 0;\n}\n';
 
 export interface TestResult { name: string; state: 'good' | 'bad' | 'slow' | 'crash' | 'never'; got: string; want: string; said: string }
 

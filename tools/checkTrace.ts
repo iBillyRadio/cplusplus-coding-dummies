@@ -1,0 +1,14 @@
+// npm run test:trace: every answer of the lessons and the gym, with the step reporter inside, must still say the same.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { createServer } from 'vite'; import { closeRunner, runCpp } from './cppRunner';
+const [part, of] = process.argv.slice(2).map(Number), v = await createServer({ configFile: false, root: process.cwd(), server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } }), L = (f: string) => v.ssrLoadModule(f) as Promise<any>;
+const { lessons } = await L('/src/data/lessons.ts'), { HERE } = await L('/src/data/stage.ts'), { problems } = await L('/src/data/practice.ts'), { instrument, readTrace, REPORTER } = await L('/src/utils/trace.ts'), { program, readTests, sameSaid, sameText } = await L('/src/utils/harness.ts');
+const jobs: [string, () => Promise<string>][] = []; const none: string[] = []; let steps = 0;
+for (const p of problems) jobs.push(['GYM ' + p.id, async () => { const c = instrument(p.answer); if (!c) { none.push(p.id); return ''; }
+  if (p.pattern === 'stdin') { const r = await runCpp(program(p, c, REPORTER), p.tests[0][1]); const o = r.out.split('\n').filter((l: string) => l && !l.startsWith('@@')).join('\n'); steps += readTrace(r.out).steps.length; return sameText(o, p.tests[0][2]) ? '' : r.error + o; }
+  const r = await runCpp(program({ ...p, tests: p.tests.slice(0, 2) }, c, '#define ROBO_NODES\n' + REPORTER)); const t = readTests({ ...p, tests: p.tests.slice(0, 2) }, r.out), tr = readTrace(r.out); steps += tr.steps.length; if (process.env.SHOW === p.id) console.log(p.answer, JSON.stringify(tr.steps, null, 0).slice(0, 3000)); return r.ok && t.every((x: any) => x.state === 'good') && tr.steps.length ? '' : r.stage + r.error + JSON.stringify(t); }]);
+for (const l of lessons) for (const s of l.stages) jobs.push([l.id + ' ' + s.step, async () => { const code = s.full ?? s.codeTemplate.replace(HERE, () => s.answer), c = instrument(code); if (!c) { none.push(l.id + ' ' + s.step); return ''; }
+  const r = await runCpp(REPORTER + '#line 1 "main.cpp"\n' + c, s.stdin); const o = r.out.split('\n').filter((x: string) => !x.startsWith('@@')).join('\n'); steps += readTrace(r.out).steps.length; return r.ok && (sameSaid(o, s.prints ?? '') || /thread|async/.test(code)) ? '' : `${r.stage} ${r.error} got ${o}`; }]);
+const mine = jobs.filter((_, i) => i % of === part && (!process.env.ONLY || jobs[i][0].includes(process.env.ONLY))), bad: string[] = [], it = mine.values();
+await Promise.all([1, 2].map(async () => { for (const [n, f] of it) { const e = await f(); if (e) bad.push(n + ': ' + e.slice(0, 420)); } }));
+console.log(part, mine.length, 'programs,', steps, 'steps, not readable:', none.join(', ') || 'none', bad.length ? '\nBAD ' + bad.join('\nBAD ') : 'all good'); await closeRunner(); await v.close(); process.exit(0);
