@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { CheckCircle, Circle, Dumbbell, Eye, Flame, ListOrdered, Map as MapIcon, Menu, Terminal, Timer, X } from 'lucide-react';
+import { CheckCircle, Circle, Dumbbell, Eye, Flame, ListOrdered, Map as MapIcon, ScanSearch, Menu, Terminal, Timer, X } from 'lucide-react';
 import { courses, names } from '../data/courses';
 import { day, level, streakNow, useProgress } from '../utils/progress';
 
@@ -25,6 +25,7 @@ export const Layout = ({ here, children }: { here: string; children: ReactNode }
         <Link to="/pseudo" here={here}><ListOrdered size={16} />Pseudocode</Link>
         <Link to="/gym" here={here}><Dumbbell size={16} />Interview gym{due > 0 && <span className="ml-auto rounded bg-orange-600 px-2 text-xs">{due} today</span>}</Link>
         <Link to="/spot" here={here}><Eye size={16} />Spot the pattern</Link>
+        <Link to="/testpage" here={here}><ScanSearch size={16} />How to read the test page</Link>
         <Link to="/test" here={here}><Timer size={16} />Practice interview</Link>
         {courses.map(c => { const n = c.lessons.filter(l => p.done.includes(l)).length;
           return <details key={c.id} open={c.lessons.some(l => here === '/learn/' + l) || undefined} className="pt-2">

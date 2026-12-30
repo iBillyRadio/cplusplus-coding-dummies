@@ -12,7 +12,8 @@ Many people give up at data structures and algorithms. Many more finish a degree
 - **Interview gym**: 30 problems in 14 patterns. Each one goes *spot the pattern → plan → pseudocode → fill the gaps → alone*. Solved problems come back after 1, 3, 7, 14 and 30 days.
 - **Pseudocode**: how to get from an example to a plan in normal words, and from the plan to C++, line by line.
 - **Spot the pattern**: read a question, say which tool fits. No code. This is the part school does not train.
-- **Practice interview**: a random problem, 25 minutes, no hints about the pattern.
+- **How to read the test page**: every part of a LeetCode or HackerRank kind of page explained, what the constraints give away, and what to do when it says Time Limit Exceeded.
+- **Practice interview**: a random problem, 25 minutes, no hints about the pattern. Run, Submit and hidden tests like on a real test.
 - **Your code really runs** against test cases, with a check for answers that are right but too slow.
 
 The problems are told in our own words. "The real one" names a similar problem on LeetCode or HackerRank, so you can go and try it there.

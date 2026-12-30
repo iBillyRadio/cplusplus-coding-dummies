@@ -7,7 +7,9 @@ import { compiler, judge, type Verdict } from '../utils/run';
 import { Btn, Card, Code, Head, StepPlayer } from './ui';
 
 import { indent, plain, pseudo } from '../data/pseudo';
+import { limits } from '../data/testpage';
 import { Order, Own, Plain } from './Pseudo';
+import { Verdicts } from './TestPage';
 
 const Editor = lazy(() => import('./Editor'));
 const shuffle = <T,>(a: readonly T[]): T[] => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -61,7 +63,7 @@ export const PatternView = ({ id }: { id: string }) => { const t = pat(id);
   </div>; };
 
 const LABEL = { good: 'Right', bad: 'Wrong', slow: 'Right, but too slow', crash: 'It broke here', never: 'Not reached' };
-const Results = ({ v }: { v: Verdict }) => <div role="status" className="grid gap-2">
+const Results = ({ v, inside }: { v: Verdict; inside?: boolean }) => <div role={inside ? undefined : 'status'} className="grid gap-2">
   {v.error && <pre className="overflow-auto whitespace-pre-wrap rounded-xl border border-red-500 bg-red-950 p-3 font-mono text-sm">{v.error}</pre>}
   {v.tests.map((t, i) => <div key={i} className={`rounded-xl border p-3 ${t.state === 'good' ? 'border-green-600 bg-green-950' : 'border-red-500 bg-red-950'}`}>
     <b>{LABEL[t.state]}</b>: <span className="font-mono text-sm">{t.name}</span>
@@ -71,29 +73,47 @@ const Results = ({ v }: { v: Verdict }) => <div role="status" className="grid ga
   </div>)}
 </div>;
 
+/** the words a real test page uses */
+const verdict = (v: Verdict) => {
+  if (v.all) return 'Accepted';
+  const t = v.tests.find(x => x.state !== 'good');
+  if (!t) return 'Compile Error';
+  return t.state === 'bad' ? 'Wrong Answer' : t.state === 'slow' || v.error.startsWith('Time is up') ? 'Time Limit Exceeded' : 'Runtime Error';
+};
+/** like on a real test: only the verdict, and help if you ask for it */
+const Real = ({ v, sample }: { v: Verdict; sample: boolean }) => { const w = verdict(v), good = v.tests.filter(t => t.state === 'good').length;
+  return <div role="status" className={`rounded-xl border p-4 ${v.all ? 'border-green-600 bg-green-950' : 'border-red-500 bg-red-950'}`}>
+    <p className="text-xl font-bold">{w}</p>
+    {w === 'Compile Error' ? <pre className="mt-2 whitespace-pre-wrap font-mono text-sm">{v.error}</pre> : <p>{good} of {v.tests.length} {sample ? 'sample tests' : 'tests, hidden ones too'}</p>}
+    {sample && v.all && <p className="mt-2">Good, but that was only the test you can see. Think of mean ones: empty, one, twins, below zero. Then press Submit.</p>}
+    {!v.all && <details className="mt-3"><summary className="cursor-pointer font-bold">What does that mean?</summary><div className="mt-2"><Verdicts only={w} /></div></details>}
+    {!v.all && v.tests.length > 0 && <details className="mt-3"><summary className="cursor-pointer font-bold">{sample ? 'Show me the test' : 'Show me the hidden test (a real test may not do this)'}</summary><div className="mt-2"><Results inside v={{ ...v, tests: v.tests.filter(t => t.state !== 'good').slice(0, 1) }} /></div></details>}
+  </div>; };
+
 /** the plan as comments inside the empty function */
 const noted = (p: Problem) => { const pad = p.pattern === 'stdin' ? 2 : 4, all = pseudo[p.id].map(l => ' '.repeat(pad + indent(l)) + '// ' + plain(l)).join('\n');
   return p.pattern === 'stdin' ? p.start.replace('  \n', () => all + '\n') : p.start.replace(/\n {4}\n/, () => '\n' + all + '\n'); };
 
-const Solve = ({ p, start, name, onAll }: { p: Problem; start: string; name: string; onAll: () => void }) => {
+const Solve = ({ p, start, name, onAll, real }: { p: Problem; start: string; name: string; onAll: () => void; real?: boolean }) => {
   const key = `gym_${p.id}_${name}`;
   const [code, setCode] = useState(() => draft.get(key, start));
   const [v, setV] = useState<Verdict | null>(null);
+  const [sample, setSample] = useState(false);
   const [busy, setBusy] = useState(false);
   const [cc, setCc] = useState<string | null | undefined>(undefined);
   useEffect(() => { void compiler().then(setCc); }, []);
   const edit = (c: string) => { setCode(c); draft.set(key, c === start ? null : c); };
-  const go = async () => {
+  const go = async (one = false) => {
     if (busy || !cc) return;
     if (code.includes('___')) return setV({ tests: [], all: false, error: 'There is still a gap: ___' });
-    setBusy(true); const r = await judge(p, code); setBusy(false); setV(r); if (r.all) onAll();
+    setBusy(true); const r = await judge(one ? { ...p, tests: p.tests.slice(0, 1) } : p, code); setBusy(false); setSample(one); setV(r); if (r.all && !one) onAll();
   };
   return <div className="grid gap-3">
-    <div className="h-[52vh]"><Suspense fallback={<p>Loading...</p>}><Editor code={code} onChange={edit} onRun={() => void go()} /></Suspense></div>
-    <div className="flex flex-wrap gap-2"><Btn onClick={() => void go()} disabled={busy || !cc}><Play size={18} />{busy ? 'Working...' : 'Run all tests'}</Btn><Btn plain onClick={() => { if (code === start || confirm('Start again? What you typed goes away.')) { edit(start); setV(null); } }}><RotateCcw size={18} />Start again</Btn>
+    <div className="h-[52vh]"><Suspense fallback={<p>Loading...</p>}><Editor code={code} onChange={edit} onRun={() => void go(real)} /></Suspense></div>
+    <div className="flex flex-wrap gap-2">{real && <Btn plain onClick={() => void go(true)} disabled={busy || !cc}><Play size={18} />{busy ? 'Working...' : 'Run'}</Btn>}<Btn onClick={() => void go()} disabled={busy || !cc}>{real ? <><Check size={18} />Submit</> : <><Play size={18} />{busy ? 'Working...' : 'Run all tests'}</>}</Btn><Btn plain onClick={() => { if (code === start || confirm('Start again? What you typed goes away.')) { edit(start); setV(null); } }}><RotateCcw size={18} />Start again</Btn>
       {name === 'alone' && <Btn plain onClick={() => { if (code === start || confirm('This replaces what you typed. Okay?')) edit(noted(p)); }}><ListOrdered size={18} />Put in the pseudocode as comments</Btn>}</div>
     {cc === null && <p className="rounded-xl border border-orange-500 bg-black p-3">There is no C++ compiler here, so the tests can not run. On your own computer: install Visual Studio with C++, or g++, and start the app with <code>npm run dev</code>.</p>}
-    {v && <Results v={v} />}
+    {v && (real ? <Real v={v} sample={sample} /> : <Results v={v} />)}
   </div>;
 };
 
@@ -102,6 +122,8 @@ const Ask = ({ p, hide }: { p: Problem; hide?: boolean }) => <Card>
   <p className="text-lg">{p.ask}</p>
   {!hide && <p className="mt-3 text-lg text-orange-200">In small words: {p.kid}</p>}
   <pre className="mt-3 whitespace-pre-wrap rounded-xl bg-zinc-900 p-3 font-mono text-sm">{p.example}</pre>
+  <p className="mt-3 text-sm font-bold">Constraints{!hide && <a className="ml-2 font-normal text-orange-300 underline" href="#/testpage">What is that?</a>}</p>
+  <ul className="ml-5 list-disc font-mono text-sm text-zinc-200">{limits[p.id].map(l => <li key={l}>{l}</li>)}</ul>
 </Card>;
 
 const STEPS = ['Spot', 'Plan', 'Pseudocode', 'Fill the gaps', 'Alone'];
@@ -181,6 +203,7 @@ export const Interview = () => {
   }, [ticking]);
   const start = () => { const q = shuffle(problems.filter(x => x !== p))[0]; draft.set(`gym_${q.id}_test`, null); setP(q); setLeft(MIN * 60); setWon(false); setSeen(false); };
   if (!p) return <div className="mx-auto max-w-3xl"><h1 className="mb-5 text-3xl font-extrabold">Practice interview</h1><Card><div className="space-y-3 text-lg">
+    <p>It works like a real test page: <b>Run</b> tries the one test you can see, <b>Submit</b> tries the hidden ones too. <a className="text-orange-300 underline" href="#/testpage">Never seen such a page? Look here first.</a></p>
     <p>One problem you do not choose. {MIN} minutes. Nobody tells you the pattern. Talk out loud while you think!</p>
     <ol className="ml-6 list-decimal"><li>Say the question again in your own words.</li><li>Do the example by hand.</li><li>Ask: can it be empty? Below zero? Are there twins? Very many?</li><li>Say the slow way and what it costs.</li><li>Say what hurts, and which pattern helps.</li><li>Write the plan in pseudocode, one small step per line.</li><li>Turn it into C++. Walk through it with the example.</li></ol>
     <p className="text-zinc-300">Clock at zero? Nothing bad happens. Go on.</p></div><div className="mt-4"><Btn onClick={start}>Start the clock</Btn></div></Card></div>;
@@ -189,6 +212,6 @@ export const Interview = () => {
     <div className="grid gap-5 lg:grid-cols-2"><div className="grid content-start gap-4"><Ask p={p} hide={!won && !seen} />
       {won || seen ? <Card><Head>{won ? `Solved in ${Math.max(1, MIN - Math.floor(left / 60))} minutes!` : 'Next time!'}</Head><p>The pattern was: <a className="text-orange-300 underline" href={'#/gym/pattern/' + p.pattern}>{pat(p.pattern).name}</a>. It costs {p.cost}.</p><Plan p={p} n={5} /><div className="mt-3"><Plain lines={pseudo[p.id]} /></div>{seen && <div className="mt-3"><Code>{p.answer}</Code></div>}<div className="mt-4"><Btn onClick={start}>Another one</Btn></div></Card>
         : <Card><details><summary className="cursor-pointer font-bold">I am stuck. A small push?</summary><p className="mt-2">What hurts in the slow way: {p.plan[2]}</p></details><div className="mt-3"><Btn plain onClick={() => setSeen(true)}>Stop and show me</Btn></div></Card>}</div>
-      <Solve key={p.id} name="test" p={p} start={p.start} onAll={() => { if (!won && !seen) progress.solved(p.id, 100); setWon(true); }} /></div>
+      <Solve key={p.id} name="test" real p={p} start={p.start} onAll={() => { if (!won && !seen) progress.solved(p.id, 100); setWon(true); }} /></div>
   </div>;
 };

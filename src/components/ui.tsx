@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, VolumeX } f
 import { visuals, type Tone } from '../data/visuals';
 
 export const Card = ({ children, className = '' }: { children: ReactNode; className?: string }) =>
-  <section className={`rounded-2xl border border-zinc-600 bg-black p-5 shadow-xl ${className}`}>{children}</section>;
+  <section className={`min-w-0 rounded-2xl border border-zinc-600 bg-black p-5 shadow-xl ${className}`}>{children}</section>;
 
 export const Head = ({ children }: { children: ReactNode }) => <h3 className="mb-3 text-lg font-bold text-orange-400">{children}</h3>;
 

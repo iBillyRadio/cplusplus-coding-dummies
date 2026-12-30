@@ -5,6 +5,7 @@ import { Layout } from './components/Layout';
 import { LessonView } from './components/LessonView';
 import { Gym, Interview, PatternView, ProblemView, Spot } from './components/Gym';
 import { PseudoView } from './components/Pseudo';
+import { TestPageView } from './components/TestPage';
 import { MapView } from './components/MapView';
 
 const place = () => location.hash.slice(1) || '/map';
@@ -18,6 +19,7 @@ const screen = (here: string) => {
     return p ? <ProblemView p={p} /> : <Gym />;
   }
   if (page === 'pseudo') return <PseudoView />;
+  if (page === 'testpage') return <TestPageView />;
   if (page === 'spot') return <Spot />;
   if (page === 'test') return <Interview />;
   return <MapView />;
