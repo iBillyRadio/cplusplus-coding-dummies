@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { CheckCircle, Circle, Compass, RotateCcw, Dumbbell, Eye, Flame, ListOrdered, Map as MapIcon, ScanSearch, Menu, Terminal, Timer, X } from 'lucide-react';
+import { CheckCircle, Circle, Compass, RotateCcw, Dumbbell, Eye, Flame, ListOrdered, Award, Map as MapIcon, ScanSearch, Menu, Terminal, Timer, X } from 'lucide-react';
 import { courses, names } from '../data/courses';
+import { CertNav } from './certs/CertNav';
+import { NavLink as Link } from './ui';
 import { day, level, streakNow, useProgress } from '../utils/progress';
-
-const Link = ({ to, here, children }: { to: string; here: string; children: ReactNode }) =>
-  <a href={'#' + to} aria-current={here === to ? 'page' : undefined} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${here === to ? 'bg-orange-700 text-white' : 'text-zinc-200 hover:bg-zinc-700'}`}>{children}</a>;
 
 export const Layout = ({ here, children }: { here: string; children: ReactNode }) => {
   const p = useProgress(), lv = level(p.xp), streak = streakNow(p);
@@ -20,7 +19,8 @@ export const Layout = ({ here, children }: { here: string; children: ReactNode }
         <div className="my-2 h-2 rounded bg-zinc-700"><div className="h-2 rounded bg-orange-500" style={{ width: `${lv.part * 100}%` }} /></div>
         <span className="text-zinc-400">{p.xp} of {lv.next} points</span>
       </div>
-      <nav className="space-y-1">
+      {here.startsWith('/certs') ? <CertNav here={here} /> : <nav className="space-y-1">
+        <Link to="/certs" here={here}><Award size={16} />IT certificates (CompTIA)</Link>
         <Link to="/map" here={here}><MapIcon size={16} />How it all connects</Link>
         <Link to="/where" here={here}><Compass size={16} />Where am I?</Link>
         <Link to="/pseudo" here={here}><ListOrdered size={16} />Pseudocode</Link>
@@ -33,8 +33,8 @@ export const Layout = ({ here, children }: { here: string; children: ReactNode }
             <summary className="cursor-pointer px-3 py-1 text-sm font-bold text-zinc-300">{c.name} <span className="font-normal text-zinc-400">{n}/{c.lessons.length}</span></summary>
             {c.lessons.map(l => <Link key={l} to={'/learn/' + l} here={here}>{p.revisit.includes(l) ? <RotateCcw size={15} className="shrink-0 text-orange-400" aria-label="look at it again" /> : p.done.includes(l) ? <CheckCircle size={15} className="shrink-0 text-green-400" aria-label="done" /> : <Circle size={15} className="shrink-0 text-zinc-500" />}{names[l]}</Link>)}
           </details>; })}
-      </nav>
-      <p className="mt-6 border-t border-zinc-600 pt-4 text-xs text-zinc-400">Follows the order of the programming classes in Full Sail University's Computer Science associate degree, then goes on to Expert C++. Not made by or connected to Full Sail.</p>
+      </nav>}
+      {!here.startsWith('/certs') && <p className="mt-6 border-t border-zinc-600 pt-4 text-xs text-zinc-400">Follows the order of the programming classes in Full Sail University's Computer Science associate degree, then goes on to Expert C++. Not made by or connected to Full Sail.</p>}
     </aside>
     <main key={here} className="min-w-0 flex-1 overflow-y-auto p-4 pt-14 lg:p-8">{children}</main>
   </div>;

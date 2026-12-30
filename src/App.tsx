@@ -8,11 +8,12 @@ import { PseudoView } from './components/Pseudo';
 import { TestPageView } from './components/TestPage';
 import { GaugeView } from './components/Gauge';
 import { MapView } from './components/MapView';
+import { CertsView } from './components/certs/Certs';
 
 const place = () => location.hash.slice(1) || '/map';
 
 const screen = (here: string) => {
-  const [, page, id, more] = here.split('/');
+  const [, page, id, more, last] = here.split('/');
   if (page === 'learn') { const i = lessons.findIndex(l => l.id === id); if (i >= 0) return <LessonView lesson={lessons[i]} next={lessons[i + 1]?.id} />; }
   if (page === 'gym') {
     if (id === 'pattern' && patterns.some(p => p.id === more)) return <PatternView id={more} />;
@@ -22,6 +23,7 @@ const screen = (here: string) => {
   if (page === 'pseudo') return <PseudoView />;
   if (page === 'testpage') return <TestPageView />;
   if (page === 'where') return <GaugeView />;
+  if (page === 'certs') return <CertsView a={id} b={more} c={last} />;
   if (page === 'spot') return <Spot />;
   if (page === 'test') return <Interview />;
   return <MapView />;

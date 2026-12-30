@@ -11,6 +11,9 @@ export const Loading = () => {
     <div className="h-2 rounded bg-zinc-800"><div className="h-2 rounded bg-orange-500" style={{ width: `${Math.round(s.share * 100)}%` }} /></div></div>;
 };
 
+export const NavLink = ({ to, here, children }: { to: string; here: string; children: ReactNode }) =>
+  <a href={'#' + to} aria-current={here === to ? 'page' : undefined} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${here === to ? 'bg-orange-700 text-white' : 'text-zinc-200 hover:bg-zinc-700'}`}>{children}</a>;
+
 export const Card = ({ children, className = '' }: { children: ReactNode; className?: string }) =>
   <section className={`min-w-0 rounded-2xl border border-zinc-600 bg-black p-5 shadow-xl ${className}`}>{children}</section>;
 
